@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+
+## 0.2.25
+The native window looks the same on Windows and Linux: OS differences live in one platform module, the "auto" theme follows the system on Windows and macOS too, and terminals use the bundled JetBrains Mono by default. drover-desktop is tagged v0.2.25 too.
+### Changed
+- Native: "auto" theme reads the app mode on Windows (AppsUseLightTheme) and macOS (AppleInterfaceStyle); GNOME's prefer-light counts as light. Default terminal font is the bundled JetBrains Mono on every OS instead of Consolas / monospace.
 ### Added
 - Native: Ctrl+P also finds text in terminals' scrollback (Enter opens Find there), "New agent here" on a machine, an
   "Attach a picture" button in Chat. Fixed: the Checks strip showed in every folder; now only where checks are set up.
