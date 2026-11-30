@@ -75,7 +75,8 @@ current_version() { sed -n 's/^version = "\(.*\)"/\1/p' "$1" | head -1; }
 
 # ---- GitHub helpers ---------------------------------------------------------
 # Merging is always done by a human on GitHub; the script only waits for it.
-slug() { echo "$ORG/$(basename "$(cd "$1" && pwd)")"; }
+# owner/repo from the origin remote (the local folder name can differ, e.g. core lives in "herd")
+slug() { git -C "$1" remote get-url origin | sed -E 's#^.*[:/]([^/]+/[^/]+)$#\1#; s#\.git$##'; }
 pr_number() { gh pr list -R "$1" --head "$BRANCH" --state all --json number --jq '.[0].number'; }
 
 open_pr() { # DIR SLUG  (commit + push + PR; reuses an existing PR)
