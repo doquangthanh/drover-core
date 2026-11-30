@@ -10,7 +10,8 @@ pub fn split_command(command: &str) -> Option<Vec<String>> {
     if cfg!(windows) { Some(split_windows(command)) } else { shlex::split(command) }
 }
 
-fn split_windows(command: &str) -> Vec<String> {
+/// The Windows rules of `split_command` (public so callers can test their quoting on every platform).
+pub fn split_windows(command: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut cur = String::new();
     let mut quote: Option<char> = None;
