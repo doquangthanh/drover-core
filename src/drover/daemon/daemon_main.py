@@ -42,6 +42,7 @@ from drover.rpc import (  # noqa: F401
     methods_agent_input,
     methods_chat,
     methods_files,
+    methods_git_ai,
     methods_git_fs,
     methods_layout,
     methods_panes,

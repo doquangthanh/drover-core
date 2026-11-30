@@ -332,6 +332,7 @@ dependencies = [
  "libc",
  "mime_guess",
  "regex",
+ "serde",
  "serde_json",
  "sha2",
  "shlex",

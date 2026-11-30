@@ -29,6 +29,7 @@ pub fn default_settings() -> Value {
             "agents_may_answer_permission_prompts": "ask-user",
             "kill_children_on_parent_exit": true,
             "notes": true,
+            "enabled": false,
         },
         "agents": {
             "claude": {"command": "claude", "resume": "claude --continue"},

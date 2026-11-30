@@ -11,7 +11,7 @@ from drover.cli.cli_main import build_parser, main
 
 CORE_COMMANDS = ["run", "ls", "send", "read", "wait", "attach", "kill", "status", "schema", "skill",
                  "server", "machine", "worktree", "rules", "prompt", "keys", "wait-output", "rename",
-                 "space", "tab", "pane", "completion"]
+                 "space", "tab", "pane", "completion", "orchestration", "orch"]
 
 
 def test_pane_split_keeps_every_word_after_the_separator_in_the_command():
@@ -85,6 +85,8 @@ def test_skill_text_is_printed_and_returns_zero(capsys):
     assert "Working with other agents through drover" in out
     assert "dr wait tests --state done" in out
     assert "Exit code 2 = timeout" in out
+    assert "dr orchestration worker-start" in out and "send --type worker_done" in out
+    assert "dr orchestration deny --dispatch" in out and "@idle" in out
 
 
 def test_main_skill_exits_zero_with_instructions(capsys):
