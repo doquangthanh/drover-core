@@ -43,6 +43,27 @@ drover-server (Rust: tokio + axum; Python fallback: aiohttp, src/drover/daemon)
   503 "UI not installed" when web_dist is missing (daemon, CLI and tests still work)
 ```
 
+## Git AI drafts (`src/drover/git_ai/` + `rpc/methods_git_ai.py`; Rust: `rust/crates/drover-daemon/src/git_ai/` + `methods/git_ai.rs`)
+Both daemons carry the same code (the Rust one is the default). `git.pr_feedback` (`pr_feedback.py` / `pr_feedback.rs`) reads the PR's checks and unresolved review threads with `gh pr view` + `gh api graphql`; the UIs paste them into an agent's prompt.
+`git.draft_commit` / `git.draft_pr` run on the machine that owns the repo:
+`diff_pack` (git diff, drop lockfiles/secrets, cap size) -> `prompts` -> `runner` (`claude -p`, no tools, empty working
+folder, one call per folder, 60 s timeout, cancel) -> parsed text returned to the UI. Errors carry `data.kind`
+(`no_claude`, `busy`, `timeout`, `cancelled`, `failed`, `empty`, `nothing`). Tests replace the model with a fake program.
+
+## Orchestration engine (Rust daemon, `src/orchestration/`)
+Like Orca's Orchestrate. `model` (Run, Task, Dispatch, Message, Gate), `engine` (task readiness from dependencies,
+dispatch lifecycle, `worker_done` accepted only for the active dispatch id, exit without report -> retry or fail at
+3 attempts, reset), `mail` (addresses `run:`/`dispatch:`/groups, FIFO inbox, ask/answer, gates with first-answer-wins),
+`store` (`orchestration.json`, atomic write, unreadable file kept as `.bak`). The engine does no I/O: the caller passes the
+time and saves after a change. `handle` puts the engine behind a lock (`Ctx.orch`), saves after a change and emits `orch`.
+`methods/orchestration*.rs` are the `orch.*` RPCs (off unless `orchestration.enabled`). `worker_start` makes the dispatch, the worktree
+(`new-child` / `new-top-level`), then the pane (`parent` = coordinator, env `DR_ORCH_RUN/TASK/DISPATCH`, first prompt = contract + spec).
+`supervisor` runs in the status tick (manager lock first, then the orchestration lock): exited worker -> dispatch failed / retried,
+blocked worker -> `escalation` mail, unread mail -> a `<dr wake ...>` line queued in `ParentNotes` (typed only into an idle agent).
+The CLI is `dr orchestration` / `dr orch` in `src/drover/cli/cli_commands_orchestration.py` (Python, so the fast Rust `dr` falls back to it);
+it calls `orch.*` over `/rpc` and `call()` adds the caller pane from `DR_PANE_ID`. A message to a group (`@all`, `@idle`, an agent name, `@worktree:`) is
+fanned out by `Engine::send_group` to the inboxes of the matching running workers; `orch.deny` presses Esc through `pane.keys` (policy gate) and mails the reason. `ask --wait` and `check --wait` poll `orch.check`.
+
 ## TUI client (`src/drover/tui/`, Textual, optional extra `tui`)
 
 `dr tui` is one more websocket client of the daemon (same `/ws` protocol as the web UI and `dr attach`). No daemon change.

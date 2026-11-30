@@ -251,6 +251,27 @@
       "web": "done",
       "native": "done",
       "note": "native: Changes hides the terminals while open, as the web view does"
+    },
+    {
+      "id": "git-ai-drafts",
+      "title": "Commit and Push & open PR dialogs with a Draft button (message, PR title and body written by claude)",
+      "web": "done",
+      "native": "done",
+      "note": "needs claude on the machine that holds the folder; the text stays editable and nothing is committed until you confirm"
+    },
+    {
+      "id": "pr-feedback-to-agent",
+      "title": "Send a failed check, or the PR's failing CI and unresolved review comments, to an agent",
+      "web": "done",
+      "native": "done",
+      "note": "reads the pull request with gh (git.pr_feedback) when you press Load feedback; pasted into the agent's prompt, no Enter"
+    },
+    {
+      "id": "runs-view",
+      "title": "Runs (experimental): a goal split into tasks for worker agents, with mail, gates and a task graph",
+      "web": "done",
+      "native": "done",
+      "note": "needs orchestration.enabled; both views can switch it on. native: no task graph (the table lists each task's dependencies); a gate or question without options is answered with the CLI"
     }
   ]
 }

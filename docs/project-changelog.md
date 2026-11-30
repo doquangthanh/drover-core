@@ -2,6 +2,36 @@
 
 ## Unreleased
 ### Added
+- Rust daemon: orchestration engine (`rust/crates/drover-daemon/src/orchestration/`): Runs, Tasks with dependencies, Dispatches
+  (one attempt per worker pane, circuit breaker at 3 attempts), mail between coordinator and workers (FIFO inbox, `check`
+  consume/peek/all), worker questions and answers, decision gates, saved in `orchestration.json`. Rules and storage only: no
+  RPC, CLI or UI yet (plans/261130-1130-orchestration-like-orca, phase 1).
+- Rust daemon: `orch.*` RPCs (runs, tasks, `worker_start` with its own worktree and a contract preamble, `send`/`check`/`ask`/`answer`,
+  gates, `worker_stop/release/keep_open/read/show`, `dispatch_show`, `reset`), behind `orchestration.enabled` (off by default). A
+  supervisor in the status loop fails a worker that exits without reporting (retry up to 3 attempts), mails the coordinator when a
+  worker waits at a permission prompt, and types a `<dr wake ...>` line into an idle agent that has mail. State is saved in
+  `orchestration.json` and sent to UIs as `orch` in the combined state and as `orch` events. Workers: `claude` or `codex` only for now.
+- CLI `dr orchestration` (alias `dr orch`; Python `dr-py`): `run-create`, `run-list/use/stop`, `task-create/list/update`, `worker-start/show/read/stop/abandon/release/keep-open`,
+  `send`, `check` (`--peek`, `--all`, `--wait`), `ask` (`--wait`), `answer`, `gate-create/resolve`, `dispatch-show`, `reset`. Short text by default, `--json`
+  (`{"ok":true,"result":...}`), `--full`. Inside a worker `DR_ORCH_*` and the pane id fill the ids. `dr skill` has a new Orchestration section
+  (coordinator loop and worker contract). Needs the daemon setting `orchestration.enabled = true`.
+- Rust daemon: `orch.run_start` creates a run and starts its coordinator agent (first prompt = objective + how to run it). Web UI (drover-web): a **Runs**
+  view (experimental): run list, needs-you card (workers at a permission prompt, gates), coordinator row, task table, task graph, mail feed with
+  answer buttons, task panel (dispatches, open pane, read output, keep open, stop, release, retry, block), New run dialog, and a "Turn on Runs" button
+  that sets `orchestration.enabled` in settings.toml.
+- Orchestration (daemon + CLI): messages to a group (`dr orchestration send --to @all | @idle | @claude | @codex | @worktree:<folder>`) land in the inbox of each
+  matching running worker of the run (never the sender or the coordinator; `{delivered: n}`); `dr orchestration deny --dispatch D --reason "..."` presses Esc at
+  the prompt a worker waits at (through the same policy gate as `dr keys`: the user is asked first unless the policy lets agents answer prompts) and mails the
+  reason to the worker. There is no `approve`: saying yes to a prompt stays with the user.
+- Native window (drover-desktop): the same **Runs** view (sidebar entry with a needs-you count, palette command): run list, needs-you card, coordinator row,
+  task table, task panel, mail with answer buttons, New run dialog, Turn on Runs. No task graph yet. The daemon now reports `orchestration.enabled` (default
+  false) in its settings state.
+- Daemon: `git.draft_commit` and `git.draft_pr` draft a commit message / PR title and body from the diff with the user's
+  own `claude -p` (no tools, 60 s limit; lockfiles, `.env*` and key files are left out, the diff is capped); `git.draft_cancel`,
+  `git.draft_available`. `git.pr` takes an optional `title` and `body` (without them it still uses `--fill`). Nothing is
+  committed or pushed by a draft. Ported to the Rust daemon too (`rust/crates/drover-daemon/src/git_ai/`, `methods/git_ai.rs`; `git.pr` there also takes `title` and `body`). UI comes in later phases (plans/261130-0924-git-ai-commit-and-pr-drafting).
+- Daemon (Python and Rust): `git.pr_feedback` reads the branch's pull request with `gh`: CI checks (failing / pending /
+  passing) and unresolved review threads. Read-only; errors carry `data.kind` (`no_gh`, `no_pr`, `failed`).
 - Native: Ctrl+P also finds text in terminals' scrollback (Enter opens Find there), "New agent here" on a machine, an
   "Attach a picture" button in Chat. Fixed: the Checks strip showed in every folder; now only where checks are set up.
 
