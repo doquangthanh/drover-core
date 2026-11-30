@@ -2,15 +2,12 @@
 
 ## Unreleased
 
-## 0.2.25
-The native window looks the same on Windows and Linux: OS differences live in one platform module, the "auto" theme follows the system on Windows and macOS too, and terminals use the bundled JetBrains Mono by default. drover-desktop is tagged v0.2.25 too.
-### Changed
-- Native: "auto" theme reads the app mode on Windows (AppsUseLightTheme) and macOS (AppleInterfaceStyle); GNOME's prefer-light counts as light. Default terminal font is the bundled JetBrains Mono on every OS instead of Consolas / monospace.
+## 0.2.26
+Git AI (draft a commit message or PR text with your own claude, send failed checks and PR feedback to an agent) and Runs (experimental): a goal split into tasks that supervised worker agents do, in the daemon, the `dr orchestration` CLI, the web UI and the native window. drover-web and drover-desktop are tagged v0.2.26 too.
 ### Added
 - Rust daemon: orchestration engine (`rust/crates/drover-daemon/src/orchestration/`): Runs, Tasks with dependencies, Dispatches
   (one attempt per worker pane, circuit breaker at 3 attempts), mail between coordinator and workers (FIFO inbox, `check`
-  consume/peek/all), worker questions and answers, decision gates, saved in `orchestration.json`. Rules and storage only: no
-  RPC, CLI or UI yet (plans/261130-1130-orchestration-like-orca, phase 1).
+  consume/peek/all), worker questions and answers, decision gates, saved in `orchestration.json`. See plans/261130-1130-orchestration-like-orca.
 - Rust daemon: `orch.*` RPCs (runs, tasks, `worker_start` with its own worktree and a contract preamble, `send`/`check`/`ask`/`answer`,
   gates, `worker_stop/release/keep_open/read/show`, `dispatch_show`, `reset`), behind `orchestration.enabled` (off by default). A
   supervisor in the status loop fails a worker that exits without reporting (retry up to 3 attempts), mails the coordinator when a
@@ -37,6 +34,14 @@ The native window looks the same on Windows and Linux: OS differences live in on
   committed or pushed by a draft. Ported to the Rust daemon too (`rust/crates/drover-daemon/src/git_ai/`, `methods/git_ai.rs`; `git.pr` there also takes `title` and `body`). UI comes in later phases (plans/261130-0924-git-ai-commit-and-pr-drafting).
 - Daemon (Python and Rust): `git.pr_feedback` reads the branch's pull request with `gh`: CI checks (failing / pending /
   passing) and unresolved review threads. Read-only; errors carry `data.kind` (`no_gh`, `no_pr`, `failed`).
+### Fixed
+- Windows: the first prompt of a worker or coordinator is quoted the way Windows `split_command` reads it (it knows `"..."` and `'...'` and no escapes); a text with both quote kinds keeps its double quotes and gets typographic apostrophes.
+
+## 0.2.25
+The native window looks the same on Windows and Linux: OS differences live in one platform module, the "auto" theme follows the system on Windows and macOS too, and terminals use the bundled JetBrains Mono by default. drover-desktop is tagged v0.2.25 too.
+### Changed
+- Native: "auto" theme reads the app mode on Windows (AppsUseLightTheme) and macOS (AppleInterfaceStyle); GNOME's prefer-light counts as light. Default terminal font is the bundled JetBrains Mono on every OS instead of Consolas / monospace.
+### Added
 - Native: Ctrl+P also finds text in terminals' scrollback (Enter opens Find there), "New agent here" on a machine, an
   "Attach a picture" button in Chat. Fixed: the Checks strip showed in every folder; now only where checks are set up.
 
