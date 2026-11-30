@@ -67,7 +67,7 @@ async fn pane_create(ctx: Arc<Ctx>, p: Value) -> RpcResult {
         tab_id: p.get("tab_id").and_then(Value::as_str).map(String::from),
         split_from: p.get("split_from").and_then(Value::as_str).map(String::from),
         direction: direction_of(&p, "direction"), parent: caller_pane(&m, &p), cols: Some(cols), rows: Some(rows),
-        new_space: false, outlive_parent: truthy(&p, "outlive_parent"),
+        new_space: false, outlive_parent: truthy(&p, "outlive_parent"), extra_env: vec![],
     };
     Ok(m.create_pane(req).map_err(|e| e.policy_rpc())?.to_json())
 }

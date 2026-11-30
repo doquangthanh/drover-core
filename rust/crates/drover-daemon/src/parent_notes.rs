@@ -20,6 +20,8 @@ struct Note {
     name: String,
     state: String,
     detail: String,
+    /// A ready-made line (orchestration wake-ups); `state` and `detail` are unused then.
+    text: Option<String>,
 }
 
 #[derive(Default)]
@@ -33,7 +35,14 @@ impl ParentNotes {
     pub fn add(&mut self, parent: &str, child: &str, name: &str, state: &str, detail: &str) {
         let notes = self.queue.entry(parent.to_string()).or_default();
         notes.retain(|n| n.child != child); // only a helper's latest news counts
-        notes.push(Note { child: child.into(), name: name.into(), state: state.into(), detail: detail.into() });
+        notes.push(Note { child: child.into(), name: name.into(), state: state.into(), detail: detail.into(), text: None });
+    }
+
+    /// Queue a ready-made line for `parent`; a later one with the same `key` replaces it. Typed under the same safety rules.
+    pub fn add_text(&mut self, parent: &str, key: &str, text: &str) {
+        let notes = self.queue.entry(parent.to_string()).or_default();
+        notes.retain(|n| n.child != key);
+        notes.push(Note { child: key.into(), name: String::new(), state: String::new(), detail: String::new(), text: Some(text.into()) });
     }
 
     /// A `dr wait` reply already told the parent about these helpers.
@@ -81,6 +90,9 @@ impl ParentNotes {
 }
 
 fn format_note(n: &Note) -> String {
+    if let Some(text) = &n.text {
+        return text.clone();
+    }
     let what = match n.state.as_str() {
         "done" => format!("finished; read it with: dr read {}", n.name),
         "blocked" => format!("is waiting for the user to answer a prompt; see it with: dr read {}", n.name),
@@ -110,5 +122,22 @@ impl Drop for WaitGuard {
         if let Some(p) = &self.parent {
             self.manager.lock().unwrap().notes.end_wait(p);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_text_note_is_typed_as_it_is_and_replaced_by_the_same_key() {
+        let mut notes = ParentNotes::default();
+        notes.add_text("%1", "orch:run_1", "first");
+        notes.add_text("%1", "orch:run_1", "second");
+        notes.add("%1", "%2", "worker", "done", "");
+        let all: Vec<String> = notes.queue["%1"].iter().map(format_note).collect();
+        assert_eq!(all.len(), 2);
+        assert_eq!(all[0], "second");
+        assert!(all[1].starts_with("<dr from=\"%2 worker\""));
     }
 }

@@ -38,6 +38,8 @@ pub struct Ctx {
     pub read_locks: PaneLocks,
     /// Latest post-run check result per folder.
     pub checks: Arc<crate::checks::CheckStore>,
+    /// Orchestration: runs, tasks, dispatches and mail (see `orchestration/`).
+    pub orch: Arc<crate::orchestration::handle::OrchHandle>,
 }
 
 #[derive(Default)]
@@ -91,6 +93,7 @@ impl Ctx {
             .map(|(k, (target, text, source))| json!({"id": k, "target": target, "text": text.trim(), "source": source}))
             .collect();
         obj.insert("checks".into(), self.checks.snapshot());
+        obj.insert("orch".into(), self.orch.snapshot());
         obj.insert("policy_pending".into(), json!(pending));
         state
     }

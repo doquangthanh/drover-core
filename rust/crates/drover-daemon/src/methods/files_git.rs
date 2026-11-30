@@ -29,7 +29,7 @@ pub fn methods() -> Vec<MethodSpec> {
         method!("git.commit", "Stage everything and commit", "path, message", git_commit),
         method!("git.push", "Push the current branch (sets upstream)", "path", git_push),
         method!("git.rebase", "Rebase the current branch onto base", "path, base", git_rebase),
-        method!("git.pr", "Open a pull request with gh (if installed)", "path", git_pr),
+        method!("git.pr", "Open a pull request with gh (if installed); title and body are optional (default: --fill)", "path, title?, body?", git_pr),
     ]
 }
 
@@ -145,11 +145,20 @@ async fn git_rebase(_ctx: Arc<Ctx>, p: Value) -> RpcResult {
     Ok(json!({"output": out.trim()}))
 }
 
+/// `--title/--body` when the caller wrote them (a draft), else gh's own `--fill`.
+fn pr_text_args(p: &Value) -> Vec<String> {
+    let title = opt_str(p, "title").trim().to_string();
+    if title.is_empty() {
+        return ["pr", "create", "--fill"].map(String::from).to_vec();
+    }
+    ["pr".into(), "create".into(), "--title".into(), title, "--body".into(), opt_str(p, "body")].to_vec()
+}
+
 async fn git_pr(_ctx: Arc<Ctx>, p: Value) -> RpcResult {
     if crate::launch::which("gh").is_none() {
         return Err(git_err("GitHub CLI (gh) is not installed".into()));
     }
-    let out = tokio::process::Command::new("gh").args(["pr", "create", "--fill"]).current_dir(need_str(&p, "path")?)
+    let out = tokio::process::Command::new("gh").args(pr_text_args(&p)).current_dir(need_str(&p, "path")?)
         .stdin(std::process::Stdio::null()).output().await.map_err(|e| git_err(e.to_string()))?;
     let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)).trim().to_string();
     if !out.status.success() {
@@ -176,5 +185,17 @@ pub async fn git_watcher(ctx: Arc<Ctx>) {
             }
         }
         tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+    }
+}
+
+#[cfg(test)]
+mod pr_text_tests {
+    use super::*;
+
+    #[test]
+    fn pr_text_args_use_the_draft_or_fill() {
+        assert_eq!(pr_text_args(&json!({})), ["pr", "create", "--fill"]);
+        assert_eq!(pr_text_args(&json!({"title": "  "})), ["pr", "create", "--fill"]);
+        assert_eq!(pr_text_args(&json!({"title": " T ", "body": "B"})), ["pr", "create", "--title", "T", "--body", "B"]);
     }
 }

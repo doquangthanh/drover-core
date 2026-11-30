@@ -9,6 +9,7 @@ pub mod event_hub;
 pub mod fonts;
 pub mod fs_access;
 pub mod git;
+pub mod git_ai;
 pub mod http;
 pub mod launch;
 pub mod log;
@@ -17,6 +18,7 @@ pub mod manager_panes;
 pub mod messages_log;
 pub mod methods;
 pub mod notify;
+pub mod orchestration;
 pub mod parent_notes;
 pub mod paths;
 pub mod persistence;
@@ -99,6 +101,7 @@ pub fn build_context(token: String) -> Arc<Ctx> {
     Arc::new(Ctx {
         chats: crate::chat::manager::ChatManager::new(paths::state_dir().join("chats"), hub.clone()),
         remotes: Arc::new(crate::remote::hub::RemoteHub::new(hub.clone(), settings.clone())),
+        orch: Arc::new(crate::orchestration::handle::OrchHandle::new(crate::orchestration::store::file_path(), hub.clone())),
         settings, hub, manager, store: StateStore { path: paths::session_file() },
         rule_errors: Mutex::new(rule_errors), token, port: AtomicU16::new(0), started_at: now_secs(),
         clients: Mutex::new(Default::default()), pending_answers: Mutex::new(Default::default()),

@@ -29,6 +29,8 @@ pub struct NewPane {
     pub rows: Option<u16>,
     pub new_space: bool,
     pub outlive_parent: bool,
+    /// Extra environment for the pane (orchestration: DR_ORCH_*).
+    pub extra_env: Vec<(String, String)>,
 }
 
 /// Why a pane could not start. `rpc(policy_code)`: pane.create reports a policy refusal as code 4; other callers
@@ -112,7 +114,9 @@ impl Manager {
         // Windows keeps the direct start (ConPTY + resolve_argv); a plain shell pane is that shell already.
         let launch = if cfg!(windows) || command.is_empty() { launch } else { in_login_shell(&default_shell(&shell)[0], launch) };
         // May fail: create no space/tab before this succeeds.
-        pane.start(&resolve_argv(launch), &pane_env(&pane_id)).map_err(SpawnError::Failed)?;
+        let mut env = pane_env(&pane_id);
+        env.extend(req.extra_env.iter().cloned());
+        pane.start(&resolve_argv(launch), &env).map_err(SpawnError::Failed)?;
         let tab_id = match req.tab_id.filter(|t| self.tabs.contains_key(t)) {
             Some(t) => t,
             None => {

@@ -47,6 +47,7 @@ fn tick(ctx: &Arc<Ctx>, last_config_check: &mut f64, rules_stamp: &mut Option<Ve
             m.hub.emit("pane", pane.to_json());
         }
     }
+    crate::orchestration::supervisor::tick(ctx, &mut m, now);
     deliver_parent_notes(ctx, &mut m, now);
 }
 
