@@ -95,14 +95,20 @@ async def git_rebase(ctx, p: dict) -> dict:
     return {"output": out.strip()}
 
 
-@registry.method("git.pr", "Open a pull request with gh (if installed)", "path")
+def _pr_text_args(p: dict) -> list[str]:
+    """--title/--body when the caller wrote them (a draft), else gh's own --fill."""
+    title = str(p.get("title") or "").strip()
+    return ["--title", title, "--body", str(p.get("body") or "")] if title else ["--fill"]
+
+
+@registry.method("git.pr", "Open a pull request with gh (if installed); title and body are optional (default: --fill)", "path, title?, body?")
 async def git_pr(ctx, p: dict) -> dict:
     if not shutil.which("gh"):
         raise RpcError(E_GENERAL, "GitHub CLI (gh) is not installed")
     import asyncio
 
     proc = await asyncio.create_subprocess_exec(
-        "gh", "pr", "create", "--fill", cwd=need(p, "path"),
+        "gh", "pr", "create", *_pr_text_args(p), cwd=need(p, "path"),
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, **wt.NO_CONSOLE)
     out, _ = await proc.communicate()
     text = out.decode("utf-8", "replace").strip()
