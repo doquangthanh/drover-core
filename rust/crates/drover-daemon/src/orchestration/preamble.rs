@@ -37,8 +37,25 @@ pub fn coordinator_prompt(run_id: &str, objective: &str, worker_agent: &str, wor
 }
 
 /// POSIX single quotes: the form `split_command` and the login shell both read back as one word.
-fn quote(s: &str) -> String {
+fn quote_posix(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
+}
+
+/// What `split_command` reads as one word on Windows: it knows `"..."` and `'...'` and no escapes, so pick the quote the
+/// text does not contain. A text with both loses its apostrophes (they become typographic ones): the double quotes of the
+/// commands in a worker's contract must stay as they are.
+pub(crate) fn quote_windows(s: &str) -> String {
+    if !s.contains('\'') {
+        format!("'{s}'")
+    } else if !s.contains('"') {
+        format!("\"{s}\"")
+    } else {
+        format!("'{}'", s.replace('\'', "\u{2019}"))
+    }
+}
+
+fn quote(s: &str) -> String {
+    if cfg!(windows) { quote_windows(s) } else { quote_posix(s) }
 }
 
 /// `claude --model m '<prompt>'`. `agent` and `model` must already be checked with `plain_word`.
@@ -90,13 +107,32 @@ mod tests {
 
     #[test]
     fn the_command_reads_back_as_the_agent_and_one_prompt_word() {
-        let prompt = "It's \"quoted\"\nwith $VARS, `ticks`, and a 'single' quote";
+        // No double quote here: on Windows the text is wrapped in one, and both platforms then read it back unchanged.
+        let prompt = "It's a test\nwith $VARS, `ticks`, and a 'single' quote";
         for (model, expect) in [(None, 2), (Some("opus"), 4)] {
             let words = roundtrip(&worker_command("claude", model, prompt)).unwrap();
             assert_eq!(words.len(), expect);
             assert_eq!(words.last().unwrap(), prompt);
             assert_eq!(words[0], "claude");
         }
+    }
+
+    #[test]
+    fn a_contract_with_double_quotes_survives_on_this_platform() {
+        let prompt = worker_prompt("task_1", "Add endpoint", "disp_9", "Add POST /promo.");
+        let words = roundtrip(&worker_command("claude", None, &prompt)).unwrap();
+        assert_eq!(words.len(), 2);
+        assert_eq!(words[1], prompt); // double quotes, backticks and newlines intact
+    }
+
+    #[test]
+    fn windows_quoting_picks_the_quote_the_text_does_not_contain() {
+        use drover_core::launch_command::split_windows;
+        let one = |s: &str| { let w = split_windows(&format!("claude {}", quote_windows(s))); assert_eq!(w.len(), 2, "{s:?}"); w[1].clone() };
+        assert_eq!(one("plain \"double\" quotes\nand a line"), "plain \"double\" quotes\nand a line"); // wrapped in single quotes
+        assert_eq!(one("it's fine"), "it's fine"); // wrapped in double quotes
+        assert_eq!(one("it's \"both\""), "it\u{2019}s \"both\""); // apostrophes become typographic, nothing else changes
+        assert_eq!(one("$VAR `x` 100%"), "$VAR `x` 100%");
     }
 
     #[test]
