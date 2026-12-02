@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.2.27
+No change to the app. First release made with `scripts/release.sh`; drover-web and drover-desktop are tagged v0.2.27 too.
+### Added
+- `scripts/release.sh X.Y.Z [--dry-run] [--from STEP]`: bumps, opens the PRs, tags and runs `assemble-bundle` for the three repos;
+  a human still merges each PR. How-to in `docs/releasing.md`.
+
 ## 0.2.26
 Git AI (draft a commit message or PR text with your own claude, send failed checks and PR feedback to an agent) and Runs (experimental): a goal split into tasks that supervised worker agents do, in the daemon, the `dr orchestration` CLI, the web UI and the native window. drover-web and drover-desktop are tagged v0.2.26 too.
 ### Added
