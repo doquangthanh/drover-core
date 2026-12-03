@@ -34,8 +34,14 @@ No new code beyond flag default and data rows.
 ## Todo List
 - [x] parity rows (check script not run)
 - [ ] flag default on
-- [ ] docs + What's New
-- [ ] manual compat list
+- [x] docs: changelog + roadmap row (desktop has no What's New screen, only its changelog)
+- [ ] manual compat list (nobody has run these yet; core v0.2.28 + desktop PR #49 released):
+  - [ ] TUI (`dr tui`) against the new daemon: tabs and splits look as before
+  - [ ] web UI against the new daemon: snapshot has `space_layouts`, UI ignores it
+  - [ ] older GPUI (v0.2.26) against the new daemon: tabs still show
+  - [ ] Python fallback daemon: save keeps `space_layouts`, a Rust daemon reads it back
+  - [ ] new desktop with `tab_groups = true`: drag, split, close, restart restores the tree
+  - [ ] new desktop against the Python daemon: `layout.*` fails with a toast, view stays usable
 
 ## Success Criteria
 - Parity check passes; compat list done with results written in the PR.

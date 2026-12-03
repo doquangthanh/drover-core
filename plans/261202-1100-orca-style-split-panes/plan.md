@@ -35,7 +35,7 @@ herd phases 1-3 -> core tag (v0.2.28) -> drover-desktop phases 4-9 bump the git 
 |---|-------|------|--------|--------|
 | 1 | [Core group tree model + reconcile](phase-01-core-group-tree-model.md) | herd | 5h | done |
 | 2 | [Daemon state, persistence, compat](phase-02-daemon-state-persistence-compat.md) | herd | 4h | done |
-| 3 | [layout.* RPC + proto client](phase-03-layout-rpc-and-proto.md) | herd | 5h | code done, tag pending |
+| 3 | [layout.* RPC + proto client](phase-03-layout-rpc-and-proto.md) | herd | 5h | done (v0.2.28 released) |
 | 4 | [GPUI groups render + dividers](phase-04-gpui-group-render-and-dividers.md) | desktop | 8h | todo |
 | 5 | [GPUI tab drag-drop + edge split](phase-05-gpui-tab-drag-drop-edge-split.md) | desktop | 8h | todo |
 | 6 | [Diff + file tabs](phase-06-diff-and-file-tabs.md) | desktop | 5h | todo |
