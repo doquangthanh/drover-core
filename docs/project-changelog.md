@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.28
 Groundwork for Orca-style split panes (tab groups); nothing visible yet, the desktop client comes next (plans/261202-1100-orca-style-split-panes).
 ### Added
 - Core: `drover_core::group_tree` (+ `group_tree_ops`): per-space outer pane tree whose leaves are tab groups holding terminal,
