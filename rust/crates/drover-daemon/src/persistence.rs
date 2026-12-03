@@ -23,7 +23,7 @@ pub fn serialize(m: &Manager) -> Value {
     json!({"version": crate::state_store::SESSION_VERSION, "saved_at": now_secs(),
            "spaces": m.spaces.values().map(|s| serde_json::to_value(s).unwrap_or_default()).collect::<Vec<_>>(),
            "tabs": m.tabs.values().map(|t| serde_json::to_value(t).unwrap_or_default()).collect::<Vec<_>>(),
-           "panes": panes})
+           "panes": panes, "space_layouts": crate::space_layouts::reconciled(m)})
 }
 
 /// Recreate spaces and tabs; previous panes become `stopped` entries awaiting resume.
@@ -68,7 +68,8 @@ pub fn load_previous(m: &mut Manager, store: &StateStore) {
             m.tabs.shift_remove(&tid);
         }
     }
-    let ids: Vec<String> = m.spaces.keys().chain(m.tabs.keys()).cloned().chain(known).collect();
+    let layout_ids = crate::space_layouts::load(m, &data);
+    let ids: Vec<String> = m.spaces.keys().chain(m.tabs.keys()).cloned().chain(known).chain(layout_ids).collect();
     bump_id_counter(ids.iter().map(String::as_str));
 }
 

@@ -4,6 +4,8 @@ pub mod alt_screen_pages;
 pub mod detection_rules;
 pub mod draft;
 pub mod foreground_probe;
+pub mod group_tree;
+mod group_tree_ops;
 pub mod keystroke_bytes;
 pub mod launch_command;
 pub mod layout_tree;

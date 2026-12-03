@@ -31,6 +31,8 @@ class SessionManager:
         self.tabs: dict[str, Tab] = {}
         self.panes: dict[str, PaneSession] = {}
         self.stopped: list[dict] = []  # panes from a previous run, offered for resume
+        # space id -> outer pane tree of the Rust daemon, kept as-is so a run of this daemon doesn't erase it
+        self.space_layouts_raw: dict[str, dict] = {}
         self.git: dict[str, dict] = {}  # space id -> {branch, dirty, ahead}, refreshed by GitWatcher
         self.messages = AgentMessagesLog()
         self.notes = ParentNotes()  # typed into a parent agent when a helper finishes, asks or exits

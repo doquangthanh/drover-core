@@ -272,6 +272,41 @@
       "web": "done",
       "native": "done",
       "note": "needs orchestration.enabled; both views can switch it on. native: no task graph (the table lists each task's dependencies); a gate or question without options is answered with the CLI"
+    },
+    {
+      "id": "tab-groups",
+      "title": "Tab groups: split by dragging a tab to a group's right or bottom edge, resizable dividers",
+      "web": "planned",
+      "native": "done",
+      "note": "native: behind [desktop_ui] tab_groups (default off, not yet checked on screen); daemon model + layout.* RPCs are in drover-core"
+    },
+    {
+      "id": "doc-tabs",
+      "title": "Diff and file tabs inside the split layout",
+      "web": "planned",
+      "native": "done",
+      "note": "opened from the Changes and Files rows (right-click); behind tab_groups"
+    },
+    {
+      "id": "quick-open-empty-pane",
+      "title": "Quick open with / in an empty group (agents, new terminal, files)",
+      "web": "planned",
+      "native": "done",
+      "note": "behind tab_groups"
+    },
+    {
+      "id": "tab-chords",
+      "title": "Chords: next/previous tab across groups, same kind, previous recent",
+      "web": "planned",
+      "native": "done",
+      "note": "Ctrl+Shift+] [ / Ctrl+Alt+] [ / Ctrl+Tab, remappable in [desktop_keys]; may clash with terminal programs; behind tab_groups"
+    },
+    {
+      "id": "browser-tab",
+      "title": "Browser tab in a group",
+      "web": "planned",
+      "native": "done",
+      "note": "native shows a URL card that opens the system browser; the page is not embedded (no webview in GPUI 0.2.2)"
     }
   ]
 }

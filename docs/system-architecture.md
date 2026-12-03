@@ -64,6 +64,13 @@ The CLI is `dr orchestration` / `dr orch` in `src/drover/cli/cli_commands_orches
 it calls `orch.*` over `/rpc` and `call()` adds the caller pane from `DR_PANE_ID`. A message to a group (`@all`, `@idle`, an agent name, `@worktree:`) is
 fanned out by `Engine::send_group` to the inboxes of the matching running workers; `orch.deny` presses Esc through `pane.keys` (policy gate) and mails the reason. `ask --wait` and `check --wait` poll `orch.check`.
 
+## Space layouts: tab groups (Rust daemon, `space_layouts.rs`, `methods/space_layout.rs`; core `group_tree*.rs`)
+Per space one outer pane tree; each leaf is a tab group; a group tab is a Drover terminal tab (its own inner `layout_tree` is
+unchanged) or a doc (`diff`/`file`/`browser`) stored in the entry's `items`. Stored in `Manager.space_layouts` (a `Mutex`, because
+`snapshot()` takes `&self`), repaired by `reconcile()` on every read, sent as `space_layouts` in the snapshot, saved in `session.json`.
+Edited only through `layout.*` RPCs. Remote machines: their layouts are not shown (ids are not `alias:`-prefixed); the client makes a
+default one-group layout (`Store::space_layout`). Python daemon: passes the key through, no RPCs.
+
 ## TUI client (`src/drover/tui/`, Textual, optional extra `tui`)
 
 `dr tui` is one more websocket client of the daemon (same `/ws` protocol as the web UI and `dr attach`). No daemon change.

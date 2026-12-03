@@ -29,7 +29,9 @@ class SessionPersistence:
         return {"version": 1, "saved_at": time.time(),
                 "spaces": [s.to_dict() for s in m.spaces.values()],
                 "tabs": [t.to_dict() for t in m.tabs.values()],
-                "panes": panes + m.stopped}
+                "panes": panes + m.stopped,
+                # Written by the Rust daemon, not understood here: pass through (only for spaces that still exist).
+                "space_layouts": {k: v for k, v in m.space_layouts_raw.items() if k in m.spaces}}
 
     def schedule_save(self) -> None:
         loop = asyncio.get_running_loop()
@@ -55,6 +57,8 @@ class SessionPersistence:
             tab = Tab(**{k: raw.get(k) for k in ("id", "space_id", "name", "layout", "focused")})
             if layout.is_valid(tab.layout):
                 m.tabs[tab.id] = tab
+        raw_layouts = data.get("space_layouts")
+        m.space_layouts_raw = {k: v for k, v in raw_layouts.items() if k in m.spaces} if isinstance(raw_layouts, dict) else {}
         m.stopped = [p for p in data.get("panes", []) if p.get("tab_id") in m.tabs]
         known = {p["id"] for p in m.stopped}
         for tab in list(m.tabs.values()):

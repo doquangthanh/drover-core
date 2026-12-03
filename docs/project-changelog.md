@@ -1,6 +1,21 @@
 # Changelog
 
 ## Unreleased
+Groundwork for Orca-style split panes (tab groups); nothing visible yet, the desktop client comes next (plans/261202-1100-orca-style-split-panes).
+### Added
+- Core: `drover_core::group_tree` (+ `group_tree_ops`): per-space outer pane tree whose leaves are tab groups holding terminal,
+  diff, file and browser tabs; `reconcile()` repairs it against the space's tabs (also migrates every old session).
+- Daemon: the tree is kept per space, sent in the snapshot as `space_layouts` and saved in `session.json` (session `version` stays 1).
+  An entry that is unreadable or newer than this daemon is skipped and rebuilt as one group.
+- Daemon RPCs `layout.open|move|split|split_empty|close|focus|set_ratio` (each returns the new `space_layout`) and `files.find`
+  (ranked project files, for quick open).
+- drover-proto: `Snapshot.space_layouts` and `Store::space_layout(space)` (made once and kept when the daemon sends none).
+- drover-desktop (not released, behind `[desktop_ui] tab_groups`, default off): tab groups with drag-to-split, diff/file/browser tabs,
+  `/` quick open in an empty group, hover card and tab chords. The browser tab is a URL card (no embedded page). Not yet checked on screen.
+### Changed
+- Python fallback daemon keeps `space_layouts` when it saves `session.json` (it does not understand it), so running it no longer
+  resets the layouts. An older Rust daemon still drops the key on save: layouts reset to one group, tabs and panes are untouched.
+- `tab.close` logic moved to a shared `close_tab` helper (used by `layout.close`).
 
 ## 0.2.27
 No change to the app. First release made with `scripts/release.sh`; drover-web and drover-desktop are tagged v0.2.27 too.

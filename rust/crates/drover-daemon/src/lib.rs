@@ -32,6 +32,7 @@ pub mod self_update_windows;
 #[cfg(windows)]
 mod legacy_runtime_migration;
 pub mod settings;
+pub mod space_layouts;
 pub mod state_store;
 pub mod status_monitor;
 pub mod ws_session;

@@ -31,6 +31,8 @@ pub struct Manager {
     pub stopped: Vec<Value>,
     /// Space id -> {branch, dirty, ahead}, refreshed by the git watcher.
     pub git: HashMap<String, Value>,
+    /// Space id -> outer pane tree (tab groups). Reconciled when read; see `space_layouts.rs`.
+    pub space_layouts: crate::space_layouts::Store,
     pub messages: MessagesLog,
     /// Typed into a parent agent when a helper finishes, asks or exits.
     pub notes: crate::parent_notes::ParentNotes,
@@ -59,7 +61,7 @@ impl Manager {
             Mutex::new(Manager {
                 settings, hub, rule_sets, save,
                 spaces: IndexMap::new(), tabs: IndexMap::new(), panes: IndexMap::new(),
-                stopped: vec![], git: HashMap::new(), messages: MessagesLog::default(), notes: Default::default(), me: me.clone(),
+                stopped: vec![], git: HashMap::new(), space_layouts: Default::default(), messages: MessagesLog::default(), notes: Default::default(), me: me.clone(),
             })
         })
     }
@@ -271,6 +273,7 @@ impl Manager {
             "tabs": self.tabs.values().map(|t| serde_json::to_value(t).unwrap_or_default()).collect::<Vec<_>>(),
             "panes": self.panes.values().map(|p| p.to_json()).collect::<Vec<_>>(),
             "stopped": self.stopped,
+            "space_layouts": crate::space_layouts::reconciled(self),
         })
     }
 

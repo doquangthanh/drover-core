@@ -98,3 +98,26 @@ fn state_event_keeps_policy_machines_and_orchestration_and_messages_bump_a_tick(
     assert!(s.apply("messages", &json!({"kind": "run"})));
     assert_eq!(s.messages_tick, 1);
 }
+
+#[test]
+fn space_layout_comes_from_the_daemon_or_is_made_once_and_kept() {
+    let mut s = Store::default();
+    assert!(s.apply("state", &snapshot())); // no space_layouts key: an old or Python daemon
+    let made = s.space_layout("s1").unwrap().clone();
+    assert_eq!(made.all_items_in_order(), ["t1"]);
+    assert!(s.apply("state", &snapshot()));
+    assert_eq!(s.space_layout("s1"), Some(&made), "group ids must not change between updates");
+
+    let mut snap = snapshot();
+    snap["space_layouts"] = json!({"s1": {"v": 1, "focused": "g9", "root": {"group": "g9", "tabs": ["t1", "d4"], "active": "d4"},
+                                          "items": {"d4": {"kind": "diff", "title": "x", "props": {}}}}});
+    assert!(s.apply("state", &snap));
+    let l = s.space_layout("s1").unwrap();
+    assert_eq!(l.focused, "g9");
+    assert_eq!(l.all_items_in_order(), ["t1", "d4"]);
+
+    snap["space_layouts"] = json!({"s1": {"v": 2, "root": {}}});
+    assert!(s.apply("state", &snap), "an entry from the future must not fail the whole snapshot");
+    assert!(s.space_layout("s1").is_some());
+    assert!(s.space_layout("nope").is_none());
+}

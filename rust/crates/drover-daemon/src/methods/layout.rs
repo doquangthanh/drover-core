@@ -25,7 +25,7 @@ pub fn methods() -> Vec<MethodSpec> {
     ]
 }
 
-fn direction(p: &Value) -> Result<Dir, RpcError> {
+pub(super) fn direction(p: &Value) -> Result<Dir, RpcError> {
     let value = match opt_str(p, "direction") { v if v.is_empty() => "right".to_string(), v => v };
     match value.as_str() {
         "right" | "row" => Ok(Dir::Row),

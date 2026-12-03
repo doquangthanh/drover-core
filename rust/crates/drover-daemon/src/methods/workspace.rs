@@ -12,7 +12,7 @@ use crate::manager::Manager;
 use crate::manager_panes::NewPane;
 use crate::method;
 use crate::persistence;
-use crate::rpc::{E_GENERAL, MethodSpec, RpcResult, bad, need_str, not_found, opt_str, truthy};
+use crate::rpc::{E_GENERAL, MethodSpec, RpcError, RpcResult, bad, need_str, not_found, opt_str, truthy};
 
 pub fn methods() -> Vec<MethodSpec> {
     vec![
@@ -103,20 +103,24 @@ async fn tab_zoom(ctx: Arc<Ctx>, p: Value) -> RpcResult {
 }
 
 async fn tab_close(ctx: Arc<Ctx>, p: Value) -> RpcResult {
-    let mut m = ctx.manager.lock().unwrap();
-    let id = need_str(&p, "tab")?;
-    let tab = m.tabs.get(&id).ok_or_else(|| not_found(&id))?;
+    close_tab(&mut ctx.manager.lock().unwrap(), &need_str(&p, "tab")?)?;
+    Ok(Value::Null)
+}
+
+/// Close every pane of a tab, forget its stopped panes and remove it (also used by `layout.close`).
+pub fn close_tab(m: &mut Manager, id: &str) -> Result<(), RpcError> {
+    let tab = m.tabs.get(id).ok_or_else(|| not_found(id))?;
     for pane_id in layout::pane_ids(tab.layout.as_ref()) {
         if m.panes.contains_key(&pane_id) {
             let _ = m.close_pane(&pane_id, false);
         }
     }
-    let stopped: Vec<String> = m.stopped.iter().filter(|s| s["tab_id"].as_str() == Some(id.as_str()))
+    let stopped: Vec<String> = m.stopped.iter().filter(|s| s["tab_id"].as_str() == Some(id))
         .filter_map(|s| s["id"].as_str().map(String::from)).collect();
-    persistence::discard(&mut m, Some(&stopped));
-    m.tabs.shift_remove(&id);
+    persistence::discard(m, Some(&stopped));
+    m.tabs.shift_remove(id);
     m.changed();
-    Ok(Value::Null)
+    Ok(())
 }
 
 async fn session_resume(ctx: Arc<Ctx>, p: Value) -> RpcResult {

@@ -4,6 +4,8 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
+use drover_core::group_tree::{SpaceLayout, reconcile};
+
 use crate::wire::{Node, Pane, Snapshot, Space, Tab};
 
 #[derive(Debug, Default)]
@@ -15,6 +17,9 @@ pub struct Store {
     pub machines: Value,
     pub policy_pending: Vec<Value>,
     pub notify: Value,
+    /// Space id -> outer pane tree. The daemon's, or one made here for a space it sent none for
+    /// (Python daemon, remote machine); made once and kept so group ids stay the same between updates.
+    layouts: HashMap<String, SpaceLayout>,
     /// Bumped on the daemon's "messages" event (a sub-agent started or stopped): the Agent tree refetches.
     pub messages_tick: u64,
     pane_index: HashMap<String, usize>,
@@ -60,6 +65,7 @@ impl Store {
                 self.machines = snap.machines;
                 self.policy_pending = snap.policy_pending;
                 self.notify = snap.notify;
+                self.refresh_layouts(snap.space_layouts);
                 self.reindex();
                 true
             }
@@ -87,6 +93,21 @@ impl Store {
                 true
             }
         }
+    }
+
+    fn refresh_layouts(&mut self, sent: HashMap<String, Value>) {
+        let mut previous = std::mem::take(&mut self.layouts);
+        for space in &self.spaces {
+            let tab_ids: Vec<String> = self.tabs.iter().filter(|t| t.space_id == space.id).map(|t| t.id.clone()).collect();
+            let from_daemon = sent.get(&space.id).and_then(|v| serde_json::from_value::<SpaceLayout>(v.clone()).ok()).filter(|l| l.v <= 1);
+            let base = from_daemon.or_else(|| previous.remove(&space.id));
+            self.layouts.insert(space.id.clone(), reconcile(base, &tab_ids));
+        }
+    }
+
+    /// The space's tab groups (always present for a known space).
+    pub fn space_layout(&self, space_id: &str) -> Option<&SpaceLayout> {
+        self.layouts.get(space_id)
     }
 
     fn reindex(&mut self) {

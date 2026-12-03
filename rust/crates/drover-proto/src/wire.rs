@@ -1,5 +1,7 @@
 //! What the daemon sends over /ws, parsed. Shapes match `Manager::snapshot` and `PaneSession::to_json`.
 
+use std::collections::HashMap;
+
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -58,6 +60,8 @@ pub struct Snapshot {
     pub policy_pending: Vec<Value>,
     /// `[notify]` settings (Inbox's notification panel).
     pub notify: Value,
+    /// Space id -> outer pane tree (tab groups). Raw: one unreadable entry must not fail the whole snapshot.
+    pub space_layouts: HashMap<String, Value>,
 }
 
 /// One message from the daemon.

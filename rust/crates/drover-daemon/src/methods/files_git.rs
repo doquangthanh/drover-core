@@ -15,6 +15,7 @@ pub fn methods() -> Vec<MethodSpec> {
     vec![
         method!("files.list", "List a folder inside a space or a pane's folder (folders first)", "space | pane, path?", files_list),
         method!("files.read", "Read a text file inside a space or a pane's folder (1 MB max)", "space | pane, path", files_read),
+        method!("files.find", "Ranked project files for quick open (best match first)", "space | pane, query?, limit?", files_find),
         method!("files.write", "Save a text file inside a space (create=true makes a new one)", "space, path, text, base_mtime_us?, create?, force?", files_write),
         method!("files.status", "Changed files in the git repo of a space or a pane's folder (M/A/D/R/?)", "space | pane", files_status),
         method!("fs.list_dirs", "List sub-folders (in-app folder picker)", "path?, hidden?", fs_list_dirs),
@@ -64,6 +65,16 @@ async fn files_list(ctx: Arc<Ctx>, p: Value) -> RpcResult {
 async fn files_read(ctx: Arc<Ctx>, p: Value) -> RpcResult {
     let (root, rel) = (space_root(&ctx, &p)?, need_str(&p, "path")?);
     blocking(move || fs_access::read_text(&root, &rel)).await
+}
+
+async fn files_find(ctx: Arc<Ctx>, p: Value) -> RpcResult {
+    let root = space_root(&ctx, &p)?;
+    let query = opt_str(&p, "query");
+    let limit = crate::rpc::opt_i64(&p, "limit", 30)?.clamp(1, 200) as usize;
+    blocking(move || {
+        let files = crate::chat::file_search::list_files(&root);
+        Ok(json!({"files": crate::chat::file_search::rank_files(&files, &query, limit)}))
+    }).await
 }
 
 async fn files_write(ctx: Arc<Ctx>, p: Value) -> RpcResult {
