@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.29
+Desktop only: Orca-style tab groups are now on by default (`[desktop_ui] tab_groups`; set it to `false` for the old single tab strip).
+### Added
+- drover-desktop: tab groups with drag-to-split, diff/file/browser tabs, `/` quick open, hover card and tab chords. The browser tab is a
+  URL card (no embedded page). Remote spaces keep the old UI. Not yet checked on screen; the manual compat list is in
+  plans/261202-1100-orca-style-split-panes (phase 9).
+### Changed
+- Core is unchanged since 0.2.28; the version is bumped so web, desktop and the bundle share one tag.
+
 ## 0.2.28
 Groundwork for Orca-style split panes (tab groups); nothing visible yet, the desktop client comes next (plans/261202-1100-orca-style-split-panes).
 ### Added
