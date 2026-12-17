@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 ### Removed
 - The Tauri window and the GPUI window (`drover-native`). Electron is now the only desktop window: `drover` is a small
   launcher (no Tauri) that starts the daemon, then `_internal/electron/drover-electron`, or opens the UI in the browser
