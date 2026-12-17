@@ -1,6 +1,6 @@
 # Phase 2 - Web: Browser view and toolbar
 
-Priority: high. Status: todo. Repo: `drover-web/frontend`. Needs phase 1.
+Priority: high. Status: done in code (manual check not run). Repo: `drover-web/frontend`. Needs phase 1.
 
 ## Context
 - Views are registered via `views/view-registry.ts` and `register.ts` files; Files view has the agent dock (`files/agent-dock.tsx`) to reuse.

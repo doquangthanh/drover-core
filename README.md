@@ -288,8 +288,8 @@ Drover is three repositories:
 | Repo | What it holds |
 |---|---|
 | [drover-core](https://github.com/doquangthanh/drover-core) (this one) | the daemon, the `dr` CLI, the protocol, the TUI, the installers and the release bundle |
-| [drover-web](https://github.com/doquangthanh/drover-web) | the browser UI (React) and the Tauri window `drover` |
-| [drover-desktop](https://github.com/doquangthanh/drover-desktop) | the native GPUI window `drover-native` |
+| [drover-web](https://github.com/doquangthanh/drover-web) | the browser UI (React) and the launcher `drover` |
+| [drover-desktop](https://github.com/doquangthanh/drover-desktop) | the desktop window (Electron) |
 
 Needs [uv](https://docs.astral.sh/uv/) (Python 3.12) for this repo.
 
@@ -297,7 +297,7 @@ Needs [uv](https://docs.astral.sh/uv/) (Python 3.12) for this repo.
 git clone https://github.com/doquangthanh/drover-core && cd drover-core
 uv sync
 uv run dr server start
-uv run dr app                        # opens drover-native or drover if installed, else the web UI in the browser
+uv run dr app                        # opens the drover window if installed, else the web UI in the browser
 uv tool install --editable .         # optional: put dr on PATH
 ```
 
@@ -314,7 +314,7 @@ daemon, CLI and TUI work and `/` answers 503. For UI work see the drover-web REA
 | Rust tests | `scripts/cargo-capped.sh test -p drover-daemon` · Python suite on the Rust daemon: `DROVER_TEST_DAEMON_BIN=rust/target/release/dr uv run pytest` |
 
 Releasing `vX`: set `version` in `pyproject.toml` (and `src/drover/__init__.py`, `uv.lock`) to X and tag drover-core (CI builds `drover-core-<os>-<arch>`: Rust `dr` + Python `dr-py`); then point drover-web and
-drover-desktop at that core tag and tag them `vX` (they publish the web archive, the Tauri window and `drover-native`); then run
+drover-desktop at that core tag and tag them `vX` (they publish the web archive, the launcher and the Electron window); then run
 the `assemble-bundle` workflow here with `vX`. It joins the pieces into `drover-<os>-<arch>` (and `drover.exe`) that the
 installer and the updater download.
 

@@ -1,14 +1,14 @@
 # System architecture
 
 Linux release bundle (`~/.local/share/drover`): Python `dr-py` (CLI + TUI, PyInstaller) + Rust `dr` (daemon + fast CLI,
-`rust/crates/drover-daemon`, binary of `drover-cli`) + the windows `drover` (Tauri) and `drover-native` (GPUI).
+`rust/crates/drover-daemon`, binary of `drover-cli`) + the launcher `drover` (starts the daemon, then the window) and the Electron window in `_internal/electron/`, the only
+desktop window (the Tauri and GPUI windows were removed, see `plans/261203-1648-electron-shell-in-drover-desktop/`).
 
-**Three repos.** This repo (drover-core) holds the daemon, CLI, protocol and TUI. The browser UI and the Tauri window live in
-drover-web; the GPUI window in drover-desktop. They meet only through the wire protocol (`/ws`, `/rpc`) and one folder
+**Three repos.** This repo (drover-core) holds the daemon, CLI, protocol and TUI. The browser UI and the launcher live in
+drover-web; the Electron window (`electron/`) in drover-desktop. They meet only through the wire protocol (`/ws`, `/rpc`) and one folder
 contract: the daemon serves `/ui` and `/static` from `DROVER_WEB_DIR` (`web/` + `web_dist/`, unpacked from a drover-web release;
-`_internal/drover/` inside the bundle). The Rust crates of the windows depend on `drover-core`, `drover-proto` and
-`drover-daemon` as git dependencies at a tag; a release of the windows needs the same tag as core (the Tauri window installs the
-bundle of its own version). `scripts/assemble-bundle.sh` joins the pieces into the bundle.
+`_internal/drover/` inside the bundle). The launcher crate depends on `drover-daemon` as a git dependency at a tag;
+a release of the launcher needs the same tag as core (it installs the bundle of its own version). `scripts/assemble-bundle.sh` joins the pieces into the bundle.
 `dr server run` execs `drover-server` when it sits next to `dr` (`DROVER_ENGINE=python` keeps the Python daemon).
 Both daemons speak the same `/ws` + `/rpc` protocol and share `daemon.json`, `session.json`, `chats/`, so either can
 take over the other's session. Windows: Python `drover.exe` (window + CLI) + Rust `dr.exe` (fast CLI + daemon) in the runtime folder.
@@ -31,7 +31,7 @@ vendored portable-pty without `INHERIT_CURSOR` (headless panes never answer its 
 taken from the child process, then the pseudoconsole is closed to flush its last output.
 
 ```
-drover (Tauri window, drover-web) / drover-native (GPUI, drover-desktop) / browser
+drover-electron (Electron, drover-desktop, started by the drover launcher) / browser / phone
         |  http://127.0.0.1:<port>/?token=...
         v
 drover-server (Rust: tokio + axum; Python fallback: aiohttp, src/drover/daemon)
@@ -70,6 +70,19 @@ unchanged) or a doc (`diff`/`file`/`browser`) stored in the entry's `items`. Sto
 `snapshot()` takes `&self`), repaired by `reconcile()` on every read, sent as `space_layouts` in the snapshot, saved in `session.json`.
 Edited only through `layout.*` RPCs. Remote machines: their layouts are not shown (ids are not `alias:`-prefixed); the client makes a
 default one-group layout (`Store::space_layout`). Python daemon: passes the key through, no RPCs.
+
+## Browser proxy + Design Mode (Rust daemon, `browser_proxy/`, `methods/browser.rs`; web `drover-web/frontend/src/browser/`)
+The web UI's Browser view shows a dev server of the daemon's machine in an iframe and lets the user click an element to
+send it to an agent. `browser.open {url}` accepts only `localhost` / `127.0.0.1` / `::1` with a port (`target.rs`, no DNS,
+never the daemon's own port) and starts a listener on a random port (also on `--host` when set): the page runs at the root
+of its own origin, so root paths and the HMR websocket work and the page cannot read the daemon token or call `/rpc`.
+Access: `?__drover_bp=<secret>` once -> HttpOnly cookie `drover_bp_<port>`. `forward.rs` opens a fresh loopback
+connection per request (127.0.0.1, then ::1), sets `Host`/`Origin` to `localhost:<port>`, drops `Accept-Encoding`,
+streams bodies, pipes websocket upgrades, drops `X-Frame-Options` and CSP, keeps self-redirects on the proxy and puts
+`picker.js` into HTML pages. The picker talks to the UI by `postMessage` (hello / design / nav <-> location / pick); the
+UI checks the source window and caps every field before `formatPick` pastes one text block into the agent's prompt.
+Max 8 proxies (LRU), each stops after 30 idle minutes or `browser.close`. Not in the Python daemon, not for remote machines,
+no https dev servers; a UI served over https cannot frame the http proxy (mixed content).
 
 ## TUI client (`src/drover/tui/`, Textual, optional extra `tui`)
 

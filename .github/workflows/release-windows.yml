@@ -2,7 +2,7 @@ name: release-windows
 
 # Builds the core part of the Windows bundle when a tag like v0.1.0 is pushed: `dr.exe` (fast CLI + daemon) + `dr-py`.
 # Attached to the release as drover-core-windows-x64.zip (+ .sha256). assemble-bundle.yml adds the web UI and the windows
-# and publishes drover-windows-x64.zip and the download drover.exe (the Tauri window that installs the folder on first run).
+# and publishes drover-windows-x64.zip and the download drover.exe (the launcher that installs the folder on first run).
 on:
   push:
     tags: ["v*"]

@@ -15,6 +15,10 @@ dirs = "7.0.0"
 drover-core = { version = "0.2.2", path = "../drover-core" }
 futures-util = "0.3.34"
 getrandom = "0.4.3"
+# Browser proxy (browser_proxy/): HTTP/1 client to a loopback dev server. Already in the lock through axum.
+http-body-util = "0.1.5"
+hyper = { version = "1.12.0", features = ["client", "http1"] }
+hyper-util = { version = "0.1.21", features = ["tokio"] }
 indexmap = { version = "2.14.2", features = ["serde"] }
 mime_guess = "2.0.5"
 regex = "1.13.1"

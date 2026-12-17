@@ -2,7 +2,7 @@
 //! `drover.exe`. A 0.1.43 daemon updates that runtime folder in place (it looks like a release bundle), so a newer
 //! daemon can find itself there. It then moves the install to the shared layout, once:
 //! 1. copy its folder to the app folder (`<state>/app`),
-//! 2. replace the old `drover.exe` with the Tauri one (autostart and `dr.cmd` shims call that path; the Tauri
+//! 2. replace the old `drover.exe` with the launcher one (autostart and `dr.cmd` shims call that path; the launcher
 //!    `drover.exe` forwards their `server run` / CLI arguments to `dr`),
 //! 3. start the daemon from the app folder; this process exits without serving.
 
@@ -128,10 +128,10 @@ fn quoted_exes(text: &str) -> Vec<PathBuf> {
     text.split('"').skip(1).step_by(2).filter(|s| s.to_lowercase().ends_with(".exe")).map(PathBuf::from).collect()
 }
 
-/// Put the Tauri `drover.exe` where the old one is. The running old copy is renamed aside (`.old`, `.old2`...),
-/// which Windows allows; the Tauri launcher deletes those on its next start.
-fn replace_owner(owner: &Path, tauri: &Path) {
-    if std::fs::read(owner).ok() == std::fs::read(tauri).ok() {
+/// Put the launcher `drover.exe` where the old one is. The running old copy is renamed aside (`.old`, `.old2`...),
+/// which Windows allows; the launcher deletes those on its next start.
+fn replace_owner(owner: &Path, launcher: &Path) {
+    if std::fs::read(owner).ok() == std::fs::read(launcher).ok() {
         return;
     }
     let Some(aside) = (1..50).map(|n| {
@@ -142,7 +142,7 @@ fn replace_owner(owner: &Path, tauri: &Path) {
         crate::log::warn(&format!("could not move {} aside: {e}", owner.display()));
         return;
     }
-    if let Err(e) = std::fs::copy(tauri, owner) {
+    if let Err(e) = std::fs::copy(launcher, owner) {
         crate::log::warn(&format!("could not install the new drover.exe: {e}"));
         let _ = std::fs::rename(&aside, owner);
     }

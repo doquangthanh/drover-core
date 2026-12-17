@@ -20,19 +20,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: System libraries for the Tauri and GPUI windows
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev \
-            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libxcb1-dev libfontconfig1-dev libfreetype-dev libvulkan-dev
       - name: Rust toolchain (rust/rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
         working-directory: rust
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust
-      - name: Build every crate (CLI, daemon, Tauri window, GPUI window)
+      - name: Build every crate (CLI, daemon, protocol, TUI)
         run: cargo build --workspace --locked
         working-directory: rust
       - name: Tests (core + daemon)
@@ -44,9 +38,9 @@ jobs:
           $T cargo test --locked -p drover-core -p drover-daemon
         working-directory: rust
 
-  # The look of both clients comes from design/tokens.json; this job only validates the source (both targets are
-  # skipped here). drover-web and drover-desktop check their own generated files against this repo's main branch in
-  # their CI: gen-tokens.mjs --check --require --only web|desktop.
+  # The look of the web UI comes from design/tokens.json; this job only validates the source (the target is skipped
+  # here). drover-web checks its generated files against this repo's main branch in its CI: gen-tokens.mjs --check
+  # --require --only web.
   design:
     runs-on: ubuntu-22.04
     steps:
@@ -55,6 +49,6 @@ jobs:
         with:
           node-version: 22
       - name: tokens.json is valid
-        run: node design/gen-tokens.mjs --check --web ./none --desktop ./none
-      - name: Every UI feature states where it stands in both clients
+        run: node design/gen-tokens.mjs --check --web ./none
+      - name: Every UI feature states where it stands
         run: node design/check-parity.mjs

@@ -124,3 +124,16 @@ fn step_wraps_all_kinds_and_same_kind() {
     assert_eq!(l.step("t1", 1, true).as_deref(), Some("t2"));
     assert_eq!(l.step("d9", 1, true), None);
 }
+
+#[test]
+fn close_group_removes_only_an_empty_group_that_is_not_the_last() {
+    let mut l = two_groups();
+    let g = l.split_empty("gb", Dir::Row).unwrap();
+    assert!(l.close_group("gb").is_err(), "has tabs");
+    assert!(l.close_group("g_none").is_err());
+    l.close_group(&g).unwrap();
+    assert_eq!(l.group_ids(), ["ga".to_string(), "gb".to_string()]);
+    assert_ne!(l.focused, g, "focus leaves the closed group");
+    let mut one = SpaceLayout { v: 1, root: group_leaf("ga", vec![]), focused: "ga".into(), items: BTreeMap::new() };
+    assert!(one.close_group("ga").is_err(), "the only group stays");
+}

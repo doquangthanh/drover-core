@@ -1,5 +1,66 @@
 # Changelog
 
+## Unreleased
+### Removed
+- The Tauri window and the GPUI window (`drover-native`). Electron is now the only desktop window: `drover` is a small
+  launcher (no Tauri) that starts the daemon, then `_internal/electron/drover-electron`, or opens the UI in the browser
+  when the install has no Electron window. `DROVER_WINDOW` is ignored. drover-desktop holds only `electron/`; the bundle
+  no longer ships `drover-native`; `install.sh` removes its old link. `design/features.json` has one column (`web`),
+  `gen-tokens.mjs` writes only the web files.
+### Added
+- Design Mode compact picks: a pick adds one line to the prompt (element, source or selector, `details: <file>`,
+  screenshot); the full block is written by the new `browser.save_pick` RPC to `<state>/picks/` (newest 100 kept).
+  An agent on another machine, or an older daemon, still gets the full block.
+- Install as an app on a phone (PWA): `manifest.webmanifest`, `sw.js` (caches only hashed `/ui/assets/*`), icons; the
+  daemon serves them at `/ui/<file>` (allow-list). The installed app asks once for the token (or the link from
+  `dr server url`) and keeps it on that device. Installing needs a secure context: localhost, or https over the tailnet.
+- Browser "Dev servers" menu: a running config shows Stop also when its tab was renamed (matched by the pane's command).
+- UI redesign in the style of Claude Code Desktop (plan `plans/261203-2100-ui-redesign-claude-desktop-style`):
+  Inter for the interface, Source Serif 4 for titles and agent prose in Chat, JetBrains Mono for code (bundled, OFL);
+  new "Warm light" and "Warm dark" themes, and "auto" (warm light / warm dark by the system) is the new default
+  (`theme = "auto"`; an existing settings.toml keeps its theme); softer panels, tabs, dialogs, menus, toasts.
+- Side panel: the top bar's Browser / Changes / Files open beside the agent (switch, resize, open as a full page,
+  close; kept per device). Design Mode clicks in the panel go into the focused agent's prompt. Windows narrower than
+  1100px and phones keep full-page views.
+- `dr browser`: an agent looks at and drives its space's Browser page in the desktop window (open, screenshot, console,
+  network, dom, click, type, reload, back, forward, url), so it can check its own UI changes. The page shows beside the
+  agent while it works. Daemon RPC `browser.agent` / `browser.agent_reply`.
+- Browser view follows dev servers: a server printed in any terminal of the space (`Local: http://localhost:5173/`)
+  opens by itself, a new port or a restart is followed; a typed address is kept. "Dev servers" menu: servers seen in
+  terminals, `.claude/launch.json` configurations and package.json scripts to start / stop in a new tab.
+- Browser view with Design Mode (Orca-style): open a dev server of this machine in Drover, turn on Design, click an element; its
+  selector, HTML, key styles, size and source file (when the dev build exposes it) go into an agent's prompt with your note.
+  Daemon: `browser.open|close|list` RPCs and a loopback-only proxy, one port per dev server (Rust daemon only). Web: Browser
+  view, port chips from terminal output, `#browser?space=..&url=..` links. Desktop: "Design Mode (web UI)" on a browser card
+  of a localhost address.
+- Electron window (opt-in, `DROVER_WINDOW=electron`): the React UI in Electron, shipped in the bundle at
+  `_internal/electron/`. Finds or starts the daemon, follows it across restarts, same desktop bridge as the Tauri window
+  (folder picker, open config file, title bar theme). First step of replacing the Tauri and GPUI windows. On Linux
+  systems that block Chromium's sandbox for per-user installs (Ubuntu 23.10+), the launcher starts it with `--no-sandbox`.
+  Tray list of agents that need you (click opens the pane), taskbar flash when one starts waiting, global shortcut
+  `Ctrl+Alt+Shift+D` (`<state>/electron-prefs.json`); desktop notifications stay with the daemon (`[notify]`).
+  Browser view in the Electron window: real Chromium pages (any http(s) address, no daemon proxy) with Design Mode;
+  the picker comes from the daemon (new RPC `browser.picker`) and talks through a preload bridge. Pages run in their
+  own session (`persist:drover-browser`) and never see the UI, its token or Node.
+  A Design Mode pick in the Electron window can carry a screenshot of the element (`<state>/browser-shots/`, newest
+  50 kept), the page's console errors/warnings and its failed requests (last 50 each); checkboxes in the pick bar.
+- Web UI: tab groups (Settings > Appearance, per device, off by default). Each group has its own tab bar (the top tab
+  strip is hidden); drag a tab onto a group to move it, onto its right or bottom edge to split, onto a tab to reorder;
+  drag dividers to resize. Same daemon layout (`layout.*`) as the GPUI window.
+  Diff and file tabs in groups: right-click a row in Files or Changes, "Open … in tab group" (or in a new group on the
+  right). Read-only, Refresh button, "Open in Files" to edit; same tab props as the GPUI window.
+  Empty groups and quick open: ⊞ on a group bar makes an empty group; `/` (or the palette) opens an agent, a new
+  terminal or a file there; "Close group" removes it. Chords while tab groups are on: Ctrl+Shift+] / [ (all groups),
+  Ctrl+Alt+] / [ (same kind), Ctrl+Tab (previous recent tab); remappable in `[web_keys]`.
+  Browser tabs in groups: type an address in quick open ("Open <url>"). In the Electron window the real page shows
+  inside the group (back / forward / reload, "Design Mode" opens it in the Browser view); elsewhere a card with
+  "Open in browser".
+- Daemon: `layout.close_group` closes an empty tab group (not the only one).
+- Browser view, Claude Desktop style: the agent is docked on the left and the page on the right. With an agent beside
+  the page, a Design Mode click is added to that agent's prompt at once (no pick bar, no Send), its terminal gets the
+  keyboard, and Design stays on for the next element. Phones keep the pick bar.
+- Web UI: hash links (`#files?..`, `#browser?..`, `#inbox`, new `#pane?id=..`) also work when the hash changes after load.
+
 ## 0.2.29
 Desktop only: Orca-style tab groups are now on by default (`[desktop_ui] tab_groups`; set it to `false` for the old single tab strip).
 ### Added

@@ -30,7 +30,7 @@ def analysis(script):
 
 
 # Every OS: folder dist/drover/ with the Python CLI dr-py. CI adds the Rust dr (fast agent commands + the daemon,
-# runs dr-py for the rest), the Tauri window drover and the GPUI preview drover-native: one layout everywhere.
+# runs dr-py for the rest), the launcher drover and the Electron window in _internal/electron: one layout everywhere.
 a_dr = analysis("dr_entry.py")
 exe_dr = EXE(PYZ(a_dr.pure), a_dr.scripts, [], exclude_binaries=True, name="dr-py", console=True, **ICON)
 COLLECT(exe_dr, a_dr.binaries, a_dr.datas, name="drover")

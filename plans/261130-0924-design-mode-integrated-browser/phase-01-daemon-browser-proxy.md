@@ -1,6 +1,6 @@
 # Phase 1 - Daemon browser proxy + safety
 
-Priority: high (everything depends on it). Status: todo. Repo: `herd`.
+Priority: high (everything depends on it). Status: done in code (manual check not run). Repo: `herd`.
 
 ## Context
 - `src/drover/daemon/web_ui_routes.py` (how routes are added), `web_server.py` (auth), `aiohttp` is already a dependency.

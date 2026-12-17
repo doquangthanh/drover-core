@@ -1,6 +1,6 @@
 # Phase 4 - Native: hand off to the web UI
 
-Priority: low. Status: todo. Repo: `drover-desktop`. Needs phases 1-3.
+Priority: low. Status: done in code (manual check not run). Repo: `drover-desktop`. Needs phases 1-3.
 
 ## Why this shape
 GPUI has no embedded browser (assumption, not verified on every OS). Embedding a webview would be a large, risky change.

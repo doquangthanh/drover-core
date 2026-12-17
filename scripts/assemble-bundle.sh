@@ -2,10 +2,10 @@
 # Assemble the release bundle drover-<os>-<arch>.(tar.gz|zip) from the pieces three repos release at the same tag:
 #   drover-core   drover-core-<os>-<arch>.(tar.gz|zip)   dr + dr-py + _internal/
 #   drover-web    drover-web-<tag>.tar.gz                web/ + web_dist/ (the UI)
-#   drover-web    drover-window-<os>-<arch>[.exe]        the Tauri window, installed as `drover`
-#   drover-desktop drover-native-<os>-<arch>[.exe]       the GPUI window
+#   drover-web    drover-window-<os>-<arch>[.exe]        the launcher, installed as `drover` (opens Electron)
+#   drover-desktop drover-electron-<os>-<arch>.(tar.gz|zip) the Electron window (unpacked app)
 # Each piece has a .sha256 beside it. The layout is the one the updater and launcher.rs expect: `dr` and `_internal/`
-# in drover/, the UI in drover/_internal/drover/{web,web_dist}.
+# in drover/, the UI in drover/_internal/drover/{web,web_dist}, Electron in drover/_internal/electron/.
 #   assemble-bundle.sh <linux|windows> <x64|arm64> <vX.Y.Z> <out-dir>
 # Env: DROVER_ASSETS_DIR=<dir with the pieces> (no download: tests, offline), OWNER=doquangthanh.
 set -eu
@@ -41,8 +41,9 @@ unpack() { # <archive> <dir>
 }
 
 core="drover-core-$os-$arch.$ext"; web="drover-web-$tag.tar.gz"
-window="drover-window-$os-$arch$exe"; native="drover-native-$os-$arch$exe"
-fetch drover-core "$core"; fetch drover-web "$web"; fetch drover-web "$window"; fetch drover-desktop "$native"
+window="drover-window-$os-$arch$exe"; electron="drover-electron-$os-$arch.$ext"
+fetch drover-core "$core"; fetch drover-web "$web"; fetch drover-web "$window"
+fetch drover-desktop "$electron"
 
 unpack "$work/in/$core" "$work/bundle"
 b="$work/bundle/drover"
@@ -51,7 +52,9 @@ mkdir -p "$b/_internal/drover"
 tar -xzf "$work/in/$web" -C "$b/_internal/drover"
 [ -f "$b/_internal/drover/web_dist/index.html" ] && [ -d "$b/_internal/drover/web" ] || { echo "assemble-bundle: $web has no web/ and web_dist/" >&2; exit 1; }
 install -m 755 "$work/in/$window" "$b/drover$exe"
-install -m 755 "$work/in/$native" "$b/drover-native$exe"
+mkdir -p "$b/_internal/electron"
+unpack "$work/in/$electron" "$b/_internal/electron"
+[ -f "$b/_internal/electron/drover-electron$exe" ] || { echo "assemble-bundle: $electron has no drover-electron$exe at its top" >&2; exit 1; }
 
 if [ "$os" = windows ]; then
   (cd "$work/bundle" && zip -qr "$out/drover-windows-$arch.zip" drover)

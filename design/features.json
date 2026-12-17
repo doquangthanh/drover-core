@@ -1,312 +1,273 @@
 {
-  "$comment": "Every user-visible UI feature and where it stands in each client. web = drover-web (browser and Tauri window), native = drover-desktop (GPUI). Status: done | planned | n/a (n/a needs a reason). Add a line here in the same change that adds the feature to one client; `node design/check-parity.mjs` fails on a missing or invalid status, and --strict lists what one client still lacks.",
+  "$comment": "Every user-visible UI feature of the web UI (drover-web, shown in the browser and the Electron window). Status: done | planned | n/a (n/a needs a reason). Add a line here in the same change that adds the feature; `node design/check-parity.mjs` fails on a missing or invalid status.",
   "features": [
     {
       "id": "themes",
       "title": "Nine themes from tokens.json, chosen in Settings",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "terminal-colours",
       "title": "Terminal colours follow the theme",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "layout-constants",
       "title": "Sidebar width, top bar and status bar heights come from tokens.json",
       "web": "done",
-      "native": "done",
       "note": "web reads --sidebar-width, --topbar-height, --status-height, --pane-radius and --pane-padding from themes.generated.css (phone and tablet layouts keep their own sizes)"
     },
     {
       "id": "custom-keys",
       "title": "Your own shortcuts in keys.toml",
       "web": "done",
-      "native": "done",
-      "note": "[web_keys] and [desktop_keys]: separate tables, same idea"
+      "note": "[web_keys] in keys.toml"
     },
     {
       "id": "palette-search",
       "title": "Palette: ranked and fuzzy search, matched letters highlighted",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "palette-suggested",
       "title": "Palette: suggestions for the screen you are on",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "shortcut-sheet-filter",
       "title": "Shortcut sheet: filter box",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "shortcut-sheet-custom-marks",
       "title": "Shortcut sheet: your own keys marked",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "status-hints",
       "title": "Status bar hints change with the screen",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "open-path-from-terminal",
       "title": "Ctrl+Click file:line in a terminal opens the file",
-      "web": "done",
-      "native": "done",
-      "note": "Native opens it in its own Files editor; a file outside the pane's folder opens in the web UI"
+      "web": "done"
     },
     {
       "id": "file-editor",
       "title": "Code editor: tabs, breadcrumb, git marks in the gutter",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "send-selection",
       "title": "Send the editor selection to an agent (Alt+S)",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "agent-dock",
       "title": "Agent terminal beside the editor",
-      "web": "done",
-      "native": "done",
-      "note": "native: Files opens as the web does, tree | editor | the agent on the right; Ctrl+J narrows it to a column beside the terminals"
+      "web": "done"
     },
     {
       "id": "finished-banner",
       "title": "Banner and Review pill when an agent is done",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "quickfix",
       "title": "Check errors: jump to file:line from failed checks",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "review-comments",
       "title": "Review: line comments, hunks reviewed or rejected, send to agent",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "review-keys",
       "title": "Review keys: F7 next hunk, A mark reviewed",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "chat-view",
       "title": "Chat view: talk to Claude, model picker, permission cards, composer",
-      "web": "done",
-      "native": "done",
-      "note": "native: list (right-click: rename, delete), transcript with tool and permission cards, bold and code inline, Stop, model and mode menus, / and @ suggestions (arrows, Tab, Enter or click), pictures with Ctrl+V. Chats run on this computer only (chat.create has no machine)"
+      "web": "done"
     },
     {
       "id": "broadcast",
       "title": "Broadcast dialog: send one message to several agents",
-      "web": "done",
-      "native": "done",
-      "note": "native: palette command \"Send to several agents\" (keys.toml id: broadcast)"
+      "web": "done"
     },
     {
       "id": "folder-picker",
       "title": "In-app folder picker for a new space",
-      "web": "done",
-      "native": "done",
-      "note": "native: palette \"Open a folder as a new space\" and the + menu; machine menu, filter, New folder"
+      "web": "done"
     },
     {
       "id": "files-new-file-reload",
       "title": "Files: + New file and ↻ Reload buttons, open a folder from the Changed list",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "files-tab-middle-close",
       "title": "Files: middle click closes a tab",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "changes-agent-here",
       "title": "Changes: start an agent in a worktree (Agent here)",
-      "web": "done",
-      "native": "done",
-      "note": "native: a menu of the installed agents (web opens its New agent dialog)"
+      "web": "done"
     },
     {
       "id": "file-icons",
       "title": "File icons by type and folder name (Material set)",
-      "web": "done",
-      "native": "done",
-      "note": "native embeds the Material Icon Theme set (colour per type and folder name), as the web default"
+      "web": "done"
     },
     {
       "id": "new-agent-dialog",
       "title": "New agent dialog: agent, name, folder, arguments, first prompt, task worktree",
-      "web": "done",
-      "native": "done",
-      "note": "native: palette \"New agent…\" and the + menu; runs on the current space's machine, in a new tab"
+      "web": "done"
     },
     {
       "id": "stopped-pane",
       "title": "Pane stopped by a restart: Resume / Start fresh / Close",
-      "web": "done",
-      "native": "done",
-      "note": "native: a card in the pane's place (the daemon's `stopped` list)"
+      "web": "done"
     },
     {
       "id": "file-icon-sets",
       "title": "Other icon sets (Badges, Line, None), chosen in Settings",
-      "web": "done",
-      "native": "planned",
-      "note": "native draws the Material set only, no choice in Settings"
+      "web": "done"
     },
     {
       "id": "new-agent-options",
       "title": "New agent dialog: machine choice, folder browser, split or background placement, show as Chat",
-      "web": "done",
-      "native": "planned"
+      "web": "done"
     },
     {
       "id": "jump-scrollback-search",
       "title": "Ctrl+P finds text in terminals' scrollback",
-      "web": "done",
-      "native": "done",
-      "note": "native lists the matching lines under the agents; Enter opens Find there. No live preview pane yet (web shows 24 lines of the terminal)"
+      "web": "done"
     },
     {
       "id": "checks-strip-when-configured",
       "title": "Checks strip only where the folder has checks",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "machine-new-agent",
       "title": "Machines: New agent here",
-      "web": "done",
-      "native": "done"
+      "web": "done"
     },
     {
       "id": "chat-attach-picture",
       "title": "Chat: Attach a picture button",
-      "web": "done",
-      "native": "done",
-      "note": "native also takes Ctrl+V"
+      "web": "done"
     },
     {
       "id": "jump-preview",
       "title": "Ctrl+P: live preview of the selected terminal",
-      "web": "done",
-      "native": "planned"
+      "web": "done"
     },
     {
       "id": "editor-find",
       "title": "Editor: Ctrl+F find in file, Ctrl+G go to line",
-      "web": "done",
-      "native": "done",
-      "note": "native: a box at the top, Enter = next match"
+      "web": "done"
     },
     {
       "id": "editor-line-commands",
       "title": "Editor: Ctrl+/ comment, Alt+Up/Down move lines, duplicate and delete lines",
-      "web": "done",
-      "native": "done",
-      "note": "native: Ctrl+Shift+D duplicate, Ctrl+Shift+K delete line"
+      "web": "done"
     },
     {
       "id": "editor-replace",
       "title": "Editor: find and replace",
-      "web": "done",
-      "native": "planned"
+      "web": "done"
     },
     {
       "id": "editor-auto-close",
       "title": "Editor: auto-close brackets and quotes, matching bracket",
-      "web": "done",
-      "native": "planned"
+      "web": "done"
     },
     {
       "id": "editor-multi-cursor",
       "title": "Editor: several cursors, code folding",
-      "web": "done",
-      "native": "planned"
+      "web": "done"
     },
     {
       "id": "files-changes-layout",
       "title": "Files: tree | editor | agent; Changes: worktrees | diff, as full views",
-      "web": "done",
-      "native": "done",
-      "note": "native: Changes hides the terminals while open, as the web view does"
+      "web": "done"
     },
     {
       "id": "git-ai-drafts",
       "title": "Commit and Push & open PR dialogs with a Draft button (message, PR title and body written by claude)",
       "web": "done",
-      "native": "done",
       "note": "needs claude on the machine that holds the folder; the text stays editable and nothing is committed until you confirm"
     },
     {
       "id": "pr-feedback-to-agent",
       "title": "Send a failed check, or the PR's failing CI and unresolved review comments, to an agent",
       "web": "done",
-      "native": "done",
       "note": "reads the pull request with gh (git.pr_feedback) when you press Load feedback; pasted into the agent's prompt, no Enter"
     },
     {
       "id": "runs-view",
       "title": "Runs (experimental): a goal split into tasks for worker agents, with mail, gates and a task graph",
       "web": "done",
-      "native": "done",
-      "note": "needs orchestration.enabled; both views can switch it on. native: no task graph (the table lists each task's dependencies); a gate or question without options is answered with the CLI"
+      "note": "needs orchestration.enabled"
     },
     {
       "id": "tab-groups",
       "title": "Tab groups: split by dragging a tab to a group's right or bottom edge, resizable dividers",
-      "web": "planned",
-      "native": "done",
-      "note": "native: behind [desktop_ui] tab_groups (default off, not yet checked on screen); daemon model + layout.* RPCs are in drover-core"
+      "web": "done",
+      "note": "Settings > Appearance > Tab groups (per device, default off), drop on a tab to reorder; daemon model + layout.* RPCs are in drover-core"
     },
     {
       "id": "doc-tabs",
       "title": "Diff and file tabs inside the split layout",
-      "web": "planned",
-      "native": "done",
-      "note": "opened from the Changes and Files rows (right-click); behind tab_groups"
+      "web": "done",
+      "note": "behind tab_groups; right-click a row in Files (file, diff when changed) or Changes (diff vs the compare branch, space folder only)"
     },
     {
       "id": "quick-open-empty-pane",
       "title": "Quick open with / in an empty group (agents, new terminal, files)",
-      "web": "planned",
-      "native": "done",
-      "note": "behind tab_groups"
+      "web": "done",
+      "note": "behind tab_groups; ⊞ on a group bar or the palette makes an empty group, / focuses its field, Close group removes it (layout.close_group)"
     },
     {
       "id": "tab-chords",
       "title": "Chords: next/previous tab across groups, same kind, previous recent",
-      "web": "planned",
-      "native": "done",
-      "note": "Ctrl+Shift+] [ / Ctrl+Alt+] [ / Ctrl+Tab, remappable in [desktop_keys]; may clash with terminal programs; behind tab_groups"
+      "web": "done",
+      "note": "same default chords while tab groups are on, remappable in [web_keys] (nextTabAll, prevTabAll, nextTabSame, prevTabSame, recentTab, quickOpen)"
     },
     {
       "id": "browser-tab",
       "title": "Browser tab in a group",
-      "web": "planned",
-      "native": "done",
-      "note": "native shows a URL card that opens the system browser; the page is not embedded (no webview in GPUI 0.2.2)"
+      "web": "done",
+      "note": "the real page inside the group in the Electron window (back/forward/reload, Design Mode opens the Browser view), a card elsewhere"
+    },
+    {
+      "id": "design-mode",
+      "title": "Browser view with Design Mode: click an element of a dev server page, send it to an agent",
+      "web": "done",
+      "note": "Browser view through the daemon's loopback proxy (Rust daemon only)"
+    },
+    {
+      "id": "dev-servers",
+      "title": "Browser: follow dev servers printed in terminals; Dev servers menu (launch.json, package.json)",
+      "web": "done"
+    },
+    {
+      "id": "compact-picks",
+      "title": "Design Mode: a pick is one line in the prompt; details in a file (browser.save_pick)",
+      "web": "done",
+      "note": "remote agents and older daemons get the full block"
+    },
+    {
+      "id": "pwa-install",
+      "title": "Install the UI as an app on a phone (manifest, service worker, one-time token form)",
+      "web": "done",
+      "note": "needs https over the tailnet to install; localhost works"
     }
   ]
 }

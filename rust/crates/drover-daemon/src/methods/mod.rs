@@ -1,6 +1,8 @@
 //! The RPC method table (shared by the websocket UI and the HTTP CLI) and target resolution.
 
 pub mod agent_input;
+pub mod browser;
+pub mod browser_agent;
 pub mod chat;
 pub mod checks;
 pub mod files_git;
@@ -28,7 +30,7 @@ use crate::manager::Manager;
 use crate::rpc::{E_BAD_PARAMS, E_NO_METHOD, E_NOT_FOUND, MethodSpec, RpcError, RpcResult};
 
 static TABLE: LazyLock<HashMap<&'static str, MethodSpec>> = LazyLock::new(|| {
-    [system::methods(), workspace::methods(), panes::methods(), layout::methods(), space_layout::methods(), agent_input::methods(), files_git::methods(), git_ai::methods(), subagents::methods(), chat::methods(), machines::methods(), wait_children::methods(), checks::methods(), review::methods(), orchestration::methods(), orchestration_workers::methods()]
+    [system::methods(), workspace::methods(), panes::methods(), layout::methods(), space_layout::methods(), agent_input::methods(), files_git::methods(), git_ai::methods(), subagents::methods(), chat::methods(), machines::methods(), wait_children::methods(), checks::methods(), review::methods(), orchestration::methods(), orchestration_workers::methods(), browser::methods(), browser_agent::methods()]
         .into_iter()
         .flatten()
         .map(|m| (m.name, m))
