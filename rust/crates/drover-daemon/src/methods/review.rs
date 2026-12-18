@@ -22,6 +22,7 @@ pub fn methods() -> Vec<MethodSpec> {
         method!("review.summary", "Per changed file: hunks, reviewed hunks, open comments; plus totals", "cwd, base", review_summary),
     ];
     all.extend(review_comments::methods());
+    all.extend(super::worktree_comments::methods());
     all
 }
 
