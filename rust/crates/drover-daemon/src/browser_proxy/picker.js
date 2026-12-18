@@ -85,14 +85,32 @@
     return parts.join(" > ");
   }
 
+  // React development builds can expose a JSX creation stack instead of _debugSource.
+  function jsxLocation(fiber) {
+    var stack = fiber._debugStack && fiber._debugStack.stack;
+    if (typeof stack !== "string") return null;
+    for (var frame of stack.split("\n").slice(1, 18)) {
+      var match = frame.match(/(?:\(|\s)((?:https?:\/\/|file:\/\/|\/)[^()]+?):(\d+):(\d+)\)?$/);
+      if (!match || /node_modules|react-dom|\/@vite\//.test(match[1])) continue;
+      try {
+        var path = decodeURIComponent(new URL(match[1], location.href).pathname);
+        if (!/\.(?:[jt]sx?|vue|svelte|astro)$/i.test(path) || /\/(?:dist|assets)\//.test(path)) continue;
+        if (path.startsWith("/@fs/")) path = path.slice(4);
+        else if (path.startsWith("/src/") || path.startsWith("/app/")) path = path.slice(1);
+        return { file: path, line: Number(match[2]), column: Number(match[3]) };
+      } catch { /* frame has no usable source URL */ }
+    }
+    return null;
+  }
+
   // Best-effort source location and component names from dev builds (React, Vue, Svelte, inspector plugins).
   function sourceOf(el) {
     var out = { file: null, line: null, column: null, components: [] };
     for (var cur = el; cur && cur.nodeType === 1 && !out.file; cur = cur.parentElement) {
-      var attr = cur.getAttribute("data-source") || cur.getAttribute("data-v-inspector") || cur.getAttribute("data-inspector-relative-path");
+      var attr = cur.getAttribute("data-source") || cur.getAttribute("data-v-inspector") || cur.getAttribute("data-inspector-relative-path") || cur.getAttribute("data-astro-source-file") || cur.getAttribute("data-lov-path");
       if (attr) {
-        var line = cur.getAttribute("data-inspector-line");
-        var m = /^(.*?)(?::(\d+))?(?::(\d+))?$/.exec(line ? attr + ":" + line + ":" + (cur.getAttribute("data-inspector-column") || "") : attr);
+        var line = cur.getAttribute("data-inspector-line") || cur.getAttribute("data-astro-source-loc") || cur.getAttribute("data-lov-line");
+        var m = /^(.*?)(?::(\d+))?(?::(\d+))?$/.exec(line ? [attr, line, cur.getAttribute("data-inspector-column")].filter(Boolean).join(":") : attr);
         if (m) { out.file = m[1]; out.line = m[2] ? +m[2] : null; out.column = m[3] ? +m[3] : null; }
       }
       if (!out.file && cur.__svelte_meta && cur.__svelte_meta.loc) {
@@ -102,16 +120,26 @@
     var key = Object.keys(el).find(function (k) { return k.indexOf("__reactFiber$") === 0; });
     for (var f = key ? el[key] : null, n = 0; f && n < 60; f = f.return, n++) {
       if (!out.file && f._debugSource) { out.file = f._debugSource.fileName; out.line = f._debugSource.lineNumber; out.column = f._debugSource.columnNumber || null; }
+      if (!out.file) {
+        var jsx = jsxLocation(f);
+        if (jsx) Object.assign(out, jsx);
+      }
       var t = f.type;
       var name = t && typeof t !== "string" ? (t.displayName || t.name || (t.render && (t.render.displayName || t.render.name))) : null;
       if (name && out.components.length < 6 && out.components[out.components.length - 1] !== name) out.components.push(name);
     }
-    var vue = el.__vueParentComponent;
+    var vue = null;
+    for (var host = el; host && !vue; host = host.parentElement) vue = host.__vueParentComponent;
     for (var v = vue, k = 0; v && k < 20; v = v.parent, k++) {
       var vt = v.type || {};
       if (!out.file && vt.__file) out.file = vt.__file;
       var vn = vt.name || vt.__name;
       if (vn && out.components.length < 6) out.components.push(vn);
+    }
+    if (!out.components.length) {
+      var owner = el.closest("[data-component-name],[data-lov-name]");
+      var component = owner && (owner.getAttribute("data-component-name") || owner.getAttribute("data-lov-name"));
+      if (component) out.components.push(component);
     }
     return out;
   }
@@ -136,10 +164,21 @@
       html: trimmedHtml(el), parent: el.parentElement ? shortName(el.parentElement) : null, children: kids,
       rect: { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) },
       styles: styles, source: sourceOf(el),
+      lookup: ["data-testid", "data-test", "data-cy", "aria-label", "id"].map(function (attr) {
+        var value = el.getAttribute(attr);
+        return value && attr + "=" + JSON.stringify(value.slice(0, 160));
+      }).filter(Boolean),
     };
   }
 
-  function setOn(v) { on = !!v; if (!on) hide(); document.documentElement.style.cursor = on ? "crosshair" : ""; }
+  var previousCursor = "";
+  function setOn(v) {
+    if (on === !!v) return;
+    on = !!v;
+    if (on) previousCursor = document.documentElement.style.cursor;
+    else hide();
+    document.documentElement.style.cursor = on ? "crosshair" : previousCursor;
+  }
 
   function target(e) {
     var el = e.composedPath ? e.composedPath()[0] : e.target;

@@ -155,6 +155,7 @@ async fn serve_async(host: String, port: u16, (keep_token, keep_port): (String, 
         Ok(l) => l,
         Err(_) => tokio::net::TcpListener::bind(("127.0.0.1", port)).await?, // the kept port was taken meanwhile
     };
+    browser_proxy::set_extra_host(&host);
     let bound = listener.local_addr()?.port();
     ctx.port.store(bound, std::sync::atomic::Ordering::SeqCst);
     let app = http::router(ctx.clone());

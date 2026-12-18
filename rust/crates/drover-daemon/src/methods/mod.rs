@@ -19,6 +19,7 @@ pub mod subagents;
 pub mod system;
 pub mod wait_children;
 pub mod workspace;
+pub mod worktree_comments;
 
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};

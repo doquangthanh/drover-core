@@ -1,4 +1,5 @@
-//! One JSON file per repo (`<git-common-dir>/drover/review.json`): comments and reviewed hunks of each worktree.
+//! One JSON file per repo (`<git-common-dir>/drover/review.json`): diff-line comments, reviewed hunks and free notes
+//! ("worktree comments") of each worktree.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -60,6 +61,28 @@ impl Comment {
     }
 }
 
+/// A free-text comment on a whole worktree (not tied to a diff line).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Note {
+    pub id: String,
+    pub text: String,
+    pub created_at: f64,
+}
+
+impl Note {
+    pub fn new(text: &str) -> Self {
+        Self { id: format!("wn{:x}{:x}", (now_secs() * 1e6) as u64, SEQ.fetch_add(1, Ordering::Relaxed)), text: text.into(), created_at: now_secs() }
+    }
+
+    fn from_json(v: &Value) -> Option<Self> {
+        Some(Self { id: v.get("id")?.as_str()?.into(), text: v.get("text")?.as_str()?.into(), created_at: v.get("created_at").and_then(Value::as_f64).unwrap_or(0.0) })
+    }
+
+    pub fn to_json(&self) -> Value {
+        json!({"id": self.id, "text": self.text, "created_at": self.created_at})
+    }
+}
+
 /// `outdated` when the line no longer holds what was commented on; resolved comments stay resolved.
 pub fn effective_status(c: &Comment, current_line: Option<&str>) -> String {
     if c.status == "resolved" {
@@ -77,6 +100,7 @@ pub struct Tree {
     pub comments: Vec<Comment>,
     /// `<file>:<hunk hash>` of hunks marked reviewed.
     pub reviewed: BTreeSet<String>,
+    pub notes: Vec<Note>,
 }
 
 pub fn reviewed_key(file: &str, hash: &str) -> String {
@@ -110,7 +134,8 @@ impl Store {
         if !doc.get("worktrees").is_some_and(Value::is_object) {
             doc = json!({"worktrees": {}});
         }
-        doc["worktrees"][key] = json!({"comments": tree.comments.iter().map(Comment::to_stored).collect::<Vec<_>>(), "reviewed": tree.reviewed});
+        doc["worktrees"][key] = json!({"comments": tree.comments.iter().map(Comment::to_stored).collect::<Vec<_>>(), "reviewed": tree.reviewed,
+            "notes": tree.notes.iter().map(Note::to_json).collect::<Vec<_>>()});
         let dir = self.path.parent().ok_or("bad review path")?;
         std::fs::create_dir_all(dir).map_err(|e| format!("cannot save review: {e}"))?;
         let tmp = self.path.with_extension("json.tmp");
@@ -124,6 +149,7 @@ fn parse_tree(doc: &Value, key: &str) -> Tree {
     Tree {
         comments: w.get("comments").and_then(Value::as_array).map(|a| a.iter().filter_map(Comment::from_json).collect()).unwrap_or_default(),
         reviewed: w.get("reviewed").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default(),
+        notes: w.get("notes").and_then(Value::as_array).map(|a| a.iter().filter_map(Note::from_json).collect()).unwrap_or_default(),
     }
 }
 
@@ -162,6 +188,21 @@ mod tests {
         assert_eq!((t.comments.len(), t.comments[0].id.as_str(), t.comments[0].merge_base.as_str()), (1, id.as_str(), "abc"));
         assert!(t.reviewed.contains("a.rs:h1"));
         assert!(store.read("/w2").comments.is_empty());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn notes_survive_review_updates_and_stay_per_worktree() {
+        let dir = std::env::temp_dir().join(format!("drover-notes-store-{}", std::process::id()));
+        let store = Store::new(dir.join("drover").join("review.json"));
+        let n = Note::new("rebase before merging");
+        let id = n.id.clone();
+        store.update("/w1", |t| { t.notes.push(n); Ok(()) }).unwrap();
+        store.update("/w1", |t| { t.comments.push(comment()); Ok(()) }).unwrap(); // a review write must keep the notes
+        let t = store.read("/w1");
+        assert_eq!((t.notes.len(), t.notes[0].id.as_str(), t.notes[0].text.as_str()), (1, id.as_str(), "rebase before merging"));
+        assert_eq!(t.comments.len(), 1);
+        assert!(store.read("/w2").notes.is_empty());
         let _ = std::fs::remove_dir_all(dir);
     }
 

@@ -51,8 +51,8 @@ code, pre, kbd { font-family: var(--f-mono) }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg) }
 nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 70%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent) }
 nav .wrap { display: flex; align-items: center; gap: 28px; height: 60px }
-.brand { display: flex; align-items: center; gap: 10px; font: 800 20px var(--f-display); text-decoration: none; letter-spacing: -.02em }
-.brand svg { width: 30px; height: 30px; border-radius: 7px; box-shadow: 0 0 0 1px var(--line) }
+.brand { display: flex; align-items: center; gap: 10px; font: 740 20px Inter, var(--f-display); text-decoration: none; letter-spacing: -.05em }
+.brand img { width: 30px; height: 30px; border-radius: 7px; box-shadow: 0 0 0 1px var(--line) }
 nav .links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; color: var(--muted) }
 nav .links a { text-decoration: none } nav .links a:hover { color: var(--fg) }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font: 600 15px var(--f-body); text-decoration: none; border: 1px solid var(--line); background: var(--pane); color: var(--fg); cursor: pointer; transition: transform .2s, border-color .2s }
@@ -209,23 +209,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
 <nav>
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Drover home">
-      <svg viewBox="0 0 512 512" aria-hidden="true">
-        <defs>
-          <linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2147"/><stop offset="1" stop-color="#0b0d1f"/></linearGradient>
-          <linearGradient id="lg-d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c2ff"/></linearGradient>
-          <linearGradient id="lg-dot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c8cff"/><stop offset="1" stop-color="#ffb86b"/></linearGradient>
-          <filter id="lg-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
-        </defs>
-        <rect width="512" height="512" rx="116" fill="url(#lg-bg)"/>
-        <rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="2"/>
-        <path fill="url(#lg-d)" fill-rule="evenodd" d="M142 112H262C356 112 418 172 418 256S356 400 262 400H142Z M214 176V336H258C312 336 346 304 346 256S312 176 258 176Z"/>
-        <g fill="url(#lg-dot)">
-          <circle cx="246" cy="256" r="9" opacity=".55"/>
-          <circle cx="276" cy="256" r="13" opacity=".8"/>
-          <circle cx="314" cy="256" r="20" filter="url(#lg-glow)" opacity=".7"/>
-          <circle class="lead" cx="314" cy="256" r="20"/>
-        </g>
-      </svg>Drover</a>
+      <img src="drover-mark.svg" alt="" width="30" height="30">Drover</a>
     <div class="links"><a href="#features">Features</a><a href="#install">Install</a><a href="#guide">Guide</a><a href="#reference">Reference</a><a href="https://github.com/doquangthanh/drover-core" target="_blank" rel="noopener">GitHub</a></div>
     <a class="btn primary" href="#install">Get Drover</a>
   </div>
