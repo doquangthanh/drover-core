@@ -1,6 +1,6 @@
 ---
 title: Integrated browser with Design Mode (click an element, send it to the agent)
-status: planned
+status: done-in-code
 created: 2026-11-30
 ---
 
@@ -8,6 +8,13 @@ created: 2026-11-30
 
 Goal: open the app the agent is building (a dev server) inside Drover, turn on Design Mode, click an element, and
 the agent receives its HTML, computed styles, selector and (when possible) source file:line.
+
+## Outcome (2026-12-03)
+- The default daemon is now Rust (axum), so phase 1 lives in `rust/crates/drover-daemon/src/browser_proxy/` (not Python).
+- Decided: one listener per dev server on its own port = its own origin (no path prefix, so `/src/main.tsx` and HMR work;
+  the page cannot reach the Drover token). Loopback only, no non-localhost URLs, no remote machines, Python daemon skipped.
+- Tests: Rust 12 (proxy, injection, SSRF, websocket), web 8 (vitest, one file) + tsc, native 7. Manual check on a real
+  Vite/Next app: not run.
 
 ## Repos
 - Daemon (Python, aiohttp): `herd` = `src/drover/daemon/` (`web_ui_routes.py`, `web_server.py`)
@@ -31,10 +38,10 @@ Rejected: headless Chrome + CDP streaming (heavy, much RAM, more code); plain if
 ## Phases
 | # | Phase | Repo | Status |
 |---|-------|------|--------|
-| 1 | [Proxy + safety](phase-01-daemon-browser-proxy.md) | herd | todo |
-| 2 | [Web browser view + toolbar](phase-02-web-browser-view.md) | drover-web | todo |
-| 3 | [Design Mode picker + send to agent](phase-03-design-mode-picker.md) | drover-web (+herd serves picker.js) | todo |
-| 4 | [Native: open in web UI](phase-04-native-handoff.md) | drover-desktop | todo |
+| 1 | [Proxy + safety](phase-01-daemon-browser-proxy.md) | herd | done (manual check not run) |
+| 2 | [Web browser view + toolbar](phase-02-web-browser-view.md) | drover-web | done (manual check not run) |
+| 3 | [Design Mode picker + send to agent](phase-03-design-mode-picker.md) | drover-web (+herd serves picker.js) | done (manual check not run) |
+| 4 | [Native: open in web UI](phase-04-native-handoff.md) | drover-desktop | done (manual check not run) |
 
 ## Key decisions (assumptions, please confirm)
 - MVP sends TEXT (HTML, styles, selector, source hint). Screenshot comes later (needs image path to the agent pane).

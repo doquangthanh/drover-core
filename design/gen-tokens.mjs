@@ -1,14 +1,13 @@
 #!/usr/bin/env node
-// Generates every client's colours from design/tokens.json, so web and native cannot drift apart.
+// Generates the web UI's colours from design/tokens.json.
 //
 //   node design/gen-tokens.mjs                 write the generated files in the sibling repos
 //   node design/gen-tokens.mjs --check         write nothing; exit 1 if a generated file is stale (use in CI)
-//   --web <frontend dir>  --desktop <crate src dir>   where the sibling repos are (defaults: ../../drover-web/frontend, ...)
+//   --web <frontend dir>                       where drover-web's frontend is (default: ../../drover-web/frontend)
 //   --require                                  a missing target directory is an error (CI), not a skip
-//   --only web|desktop                         handle one client only (each repo's CI checks its own files)
+//   --only web                                 accepted for older CI scripts; web is the only client
 //
 // Written to drover-web/frontend:  src/styles/themes.generated.css, src/core/theme-data.generated.ts
-// Written to drover-desktop:       <crate>/src/theme_data.rs
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -29,9 +28,8 @@ const opt = (name) => {
 const check = flag("--check");
 const require = flag("--require");
 const only = opt("--only");
-if (only && only !== "web" && only !== "desktop") usage(`--only must be web or desktop (got "${only}")`);
+if (only && only !== "web") usage(`--only must be web (got "${only}")`);
 const webDir = resolve(opt("--web") ?? resolve(here, "../../drover-web/frontend"));
-const desktopDir = resolve(opt("--desktop") ?? resolve(here, "../../drover-desktop/rust/crates/drover-desktop-native/src"));
 
 const tokens = JSON.parse(readFileSync(join(here, "tokens.json"), "utf8"));
 
@@ -69,22 +67,6 @@ if (problems.length) { console.error("tokens.json is invalid:\n  " + problems.jo
 const HEADER = "GENERATED from drover-core/design/tokens.json by design/gen-tokens.mjs. Do not edit: change tokens.json and run the generator.";
 const rgbList = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
 const kebab = (k) => k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
-const snake = (k) => k.replace(/[A-Z]/g, (c) => "_" + c.toLowerCase());
-const constName = (id) => id.replace(/-/g, "_").toUpperCase();
-const rustHex = (hex) => "0x" + hex.slice(1);
-// A Rust string literal: JSON escapes like \b, \f or \u0001 are not valid Rust, so escape by hand.
-const rustStr = (s) => '"' + String(s).replace(/[\\"]/g, (c) => "\\" + c)
-  .replace(/[\u0000-\u001f\u007f]/g, (c) => `\\u{${c.charCodeAt(0).toString(16)}}`) + '"';
-// A colour as (0xRRGGBB, alpha) for native, which paints with an rgb value plus an alpha.
-const rustRgba = (c) => {
-  const m = RGBA.exec(c);
-  if (!m) return [rustHex(c), "1.0"];
-  const hex = "0x" + m.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
-  const a = Number(m[4]);
-  return [hex, Number.isInteger(a) ? a + ".0" : String(a)];
-};
-const rustF32 = (v) => (Number.isInteger(v) ? v + ".0" : String(v));
-
 // ---- web: CSS custom properties ----
 function css() {
   const out = [`/* ${HEADER} */`];
@@ -133,37 +115,11 @@ function ts() {
     `export const THEME_PREVIEW: Record<string, ThemePreview> = {\n${preview}\n};\n`;
 }
 
-// ---- native: Rust palettes ----
-function rust() {
-  const L = tokens.layout;
-  const pal = tokens.themes.map((t) => {
-    const f = UI_KEYS.filter((k) => k !== "ink").map((k) => `${snake(k)}: ${rustHex(t.ui[k])}`);
-    return `pub const ${constName(t.id)}: Palette = Palette {\n    ${f.join(", ")},\n    ink: ${rustHex(t.ui.ink)},\n};`;
-  }).join("\n");
-  const defs = tokens.themes.map((t) => {
-    const ansi = t.term.ansi.map(rustHex).join(", ");
-    const [sel, selA] = rustRgba(t.term.selection);
-    return `    ThemeDef { id: ${rustStr(t.id)}, label: ${rustStr(t.label)}, note: ${rustStr(t.note)}, light: ${t.scheme === "light"}, palette: &${constName(t.id)},\n` +
-      `        cursor: ${rustHex(t.term.cursor)}, selection: ${sel}, selection_alpha: ${selA},\n` +
-      `        ansi: [${ansi}] },`;
-  }).join("\n");
-  const layout = Object.entries(L).map(([k, v]) => typeof v === "number"
-    ? `    pub const ${snake(k).toUpperCase()}: f32 = ${rustF32(v)};`
-    : `    pub const ${snake(k).toUpperCase()}: &str = ${rustStr(v)};`).join("\n");
-  return `// ${HEADER}\n#![allow(dead_code)]\n\nuse crate::theme::Palette;\n\n${pal}\n\n` +
-    `pub struct ThemeDef {\n    pub id: &'static str,\n    pub label: &'static str,\n    pub note: &'static str,\n    pub light: bool,\n    pub palette: &'static Palette,\n` +
-    `    /// Terminal cursor colour.\n    pub cursor: u32,\n    /// Terminal selection highlight: an rgb colour painted at \`selection_alpha\`.\n    pub selection: u32,\n    pub selection_alpha: f32,\n` +
-    `    /// The 16 terminal colours (black..white, then the bright ones).\n    pub ansi: [u32; 16],\n}\n\n` +
-    `pub static ALL: [ThemeDef; ${tokens.themes.length}] = [\n${defs}\n];\n\n` +
-    `/// Sizes both clients use (the web UI reads the same numbers from tokens.json).\npub mod layout {\n${layout}\n}\n`;
-}
-
 // ---- write or check ----
 const targets = [
   ["web", webDir, "src/styles/themes.generated.css", css()],
   ["web", webDir, "src/core/theme-data.generated.ts", ts()],
-  ["desktop", desktopDir, "theme_data.rs", rust()],
-].filter(([client]) => !only || client === only).map(([, ...rest]) => rest);
+].map(([, ...rest]) => rest);
 const norm = (s) => s.replace(/\r\n/g, "\n");
 let stale = 0, skipped = 0;
 for (const [dir, rel, text] of targets) {

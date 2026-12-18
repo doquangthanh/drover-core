@@ -44,6 +44,14 @@ If the helper is stuck on a permission prompt, the user decides; your answer is 
     dr run --bg --name unit -- npm test
     dr wait-output unit "passed|failed" --regex --timeout 600
 
+## Check a web UI you changed (Drover desktop window only)
+    dr browser open 5173          # the dev server (or any http(s) URL) in this space's Browser, waits for the load
+    dr browser screenshot         # prints a PNG path: read it to see the page (--selector "#pay" for one element)
+    dr browser console            # console errors; `dr browser network` for failed requests
+    dr browser dom                # clickable elements with selectors + page text; `dr browser dom "form"` for HTML
+    dr browser click "#pay"; dr browser type "input[name=q]" "shoes" --enter; dr browser reload
+The user sees the same page. Without the desktop window these commands time out with a message.
+
 ## Names and layout
     dr rename %7 reviewer                 # any later command can use the name
     dr pane split self --direction down -- codex     # prints JSON with the new pane id

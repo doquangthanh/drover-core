@@ -159,6 +159,7 @@ async fn serve_async(host: String, port: u16, (keep_token, keep_port): (String, 
     let bound = listener.local_addr()?.port();
     ctx.port.store(bound, std::sync::atomic::Ordering::SeqCst);
     let app = http::router(ctx.clone());
+    browser_proxy::set_extra_host(&host);
     if !matches!(host.as_str(), "127.0.0.1" | "localhost" | "") {
         // Extra, opt-in address (e.g. a Tailscale IP) so a phone can open the UI. Token still required.
         let extra = tokio::net::TcpListener::bind((host.as_str(), bound)).await?;

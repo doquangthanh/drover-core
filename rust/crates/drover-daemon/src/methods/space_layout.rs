@@ -25,6 +25,7 @@ pub fn methods() -> Vec<MethodSpec> {
         method!("layout.move", "Reorder a tab or move it to another group", "space, item, group, index?", move_rpc),
         method!("layout.split", "Move a tab into a new group after a group (right or down)", "space, item, group, direction?: right|down", split_rpc),
         method!("layout.split_empty", "New empty group after a group (right or down)", "space, group, direction?: right|down", split_empty_rpc),
+        method!("layout.close_group", "Close an empty group (not the only one)", "space, group", close_group_rpc),
         method!("layout.close", "Close a doc tab, or a terminal tab with all its panes", "space, item", close_rpc),
         method!("layout.focus", "Focus a group and optionally make one of its tabs active", "space, group, item?", focus_rpc),
         method!("layout.set_ratio", "Move a divider of the outer tree (0.1-0.9); path is a/b steps, empty = root", "space, path?, ratio", set_ratio_rpc),
@@ -110,6 +111,11 @@ pub fn close(m: &mut Manager, p: &Value) -> RpcResult {
     run(m, p, |l| l.close(&item).map(|_| Value::Null))
 }
 
+pub fn close_group(m: &mut Manager, p: &Value) -> RpcResult {
+    let group = need_str(p, "group")?;
+    run(m, p, |l| l.close_group(&group).map(|_| Value::Null))
+}
+
 pub fn focus(m: &mut Manager, p: &Value) -> RpcResult {
     let (group, item) = (need_str(p, "group")?, opt_str(p, "item"));
     run(m, p, |l| l.focus(&group, Some(item.as_str()).filter(|i| !i.is_empty())).map(|_| Value::Null))
@@ -136,6 +142,7 @@ rpc!(move_rpc, move_item);
 rpc!(split_rpc, split);
 rpc!(split_empty_rpc, split_empty);
 rpc!(close_rpc, close);
+rpc!(close_group_rpc, close_group);
 rpc!(focus_rpc, focus);
 rpc!(set_ratio_rpc, set_ratio);
 

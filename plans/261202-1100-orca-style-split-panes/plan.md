@@ -31,6 +31,9 @@ space s1 ──> space_layouts["s1"] (NEW, outer tree)        tabs (UNCHANGED)
 herd phases 1-3 -> core tag (v0.2.28) -> drover-desktop phases 4-9 bump the git tag. Web UI (drover-web): out of scope.
 
 ## Phases
+> 2026-12-03: GPUI is being replaced by Electron (plan `261203-1648-electron-shell-in-drover-desktop`). The client
+> work of phases 4-9 moves to that plan's phase 6 (React). Rows below record the GPUI state only.
+
 | # | Phase | Repo | Effort | Status |
 |---|-------|------|--------|--------|
 | 1 | [Core group tree model + reconcile](phase-01-core-group-tree-model.md) | herd | 5h | done |

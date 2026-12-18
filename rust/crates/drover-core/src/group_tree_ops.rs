@@ -87,6 +87,19 @@ impl SpaceLayout {
         Ok(())
     }
 
+    /// Remove an empty group (made by "split empty"); a group with tabs, or the only group, stays.
+    pub fn close_group(&mut self, group: &str) -> Result<(), String> {
+        let (tabs, _) = group_mut(&mut self.root, group).ok_or_else(|| format!("no group {group}"))?;
+        if !tabs.is_empty() {
+            return Err(format!("group {group} still has tabs"));
+        }
+        if self.group_ids().len() < 2 {
+            return Err("the only group cannot be closed".into());
+        }
+        self.drop_if_empty(group);
+        Ok(())
+    }
+
     /// Ratio of the split at `path` ("" = root, then "a"/"b"), clamped to 0.1..=0.9.
     pub fn set_ratio(&mut self, path: &str, ratio: f64) -> Result<(), String> {
         if !ratio.is_finite() {

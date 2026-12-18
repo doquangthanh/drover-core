@@ -36,6 +36,7 @@ pub fn router(ctx: Arc<Ctx>) -> Router {
         .route("/ui/index.html", get(ui_index))
         .route("/static/{*path}", get(static_file))
         .route("/ui/assets/{*path}", get(ui_asset))
+        .route("/ui/{file}", get(ui_pwa_file))
         .layer(DefaultBodyLimit::max(MAX_MESSAGE_BYTES))
         .with_state(ctx)
 }
@@ -126,6 +127,22 @@ async fn static_file(uri: Uri) -> Response {
     serve_file(crate::paths::web_root().join("web"), &percent_decode(&rel), None).await
 }
 
+/// Files of the installed app (PWA) at the UI's root. No token: they hold nothing private, like the assets.
+/// The service worker must be re-checked on every start, so nothing here is cached for long.
+async fn ui_pwa_file(axum::extract::Path(file): axum::extract::Path<String>) -> Response {
+    let mime = match file.as_str() {
+        "manifest.webmanifest" => "application/manifest+json",
+        "sw.js" => "text/javascript; charset=utf-8",
+        "pwa-icon-192.png" | "pwa-icon-512.png" => "image/png",
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    let mut resp = serve_file(crate::paths::web_root().join("web_dist"), &file, Some("no-cache")).await;
+    if resp.status().is_success() {
+        resp.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static(mime));
+    }
+    resp
+}
+
 async fn ui_asset(uri: Uri) -> Response {
     let rel = uri.path().trim_start_matches("/ui/assets/").to_string();
     serve_file(crate::paths::web_root().join("web_dist/assets"), &percent_decode(&rel), Some(IMMUTABLE)).await
@@ -160,5 +177,14 @@ mod tests {
         assert_eq!(safe_join(base, "../etc/passwd"), None);
         assert_eq!(safe_join(base, "/etc/passwd"), None);
         assert_eq!(percent_decode("%2e%2e/x"), "../x");
+    }
+
+    #[tokio::test]
+    async fn pwa_files_are_an_allow_list() {
+        let resp = ui_pwa_file(axum::extract::Path("daemon.json".to_string())).await;
+        assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+        // the root-file route sits beside the fixed /ui/ routes without a conflict (axum panics on one)
+        let _ = Router::<()>::new().route("/ui/", get(|| async {})).route("/ui/index.html", get(|| async {}))
+            .route("/ui/assets/{*path}", get(|| async {})).route("/ui/{file}", get(|| async {}));
     }
 }

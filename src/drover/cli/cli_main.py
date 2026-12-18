@@ -7,6 +7,7 @@ import sys
 
 from drover.cli import cli_commands_admin as admin
 from drover.cli import cli_commands_agent_input as agent_input
+from drover.cli import cli_commands_browser as browser_cmds
 from drover.cli import cli_commands_agents as agents
 from drover.cli import cli_commands_layout as layout_cmds
 from drover.cli import cli_commands_orchestration as orchestration
@@ -70,6 +71,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("skill", help="print instructions that teach an agent to use dr")
     admin.add_admin_parsers(sub)
     agent_input.add_agent_input_parsers(sub)
+    browser_cmds.add_browser_parser(sub)
     layout_cmds.add_layout_parsers(sub)
     orchestration.add_orchestration_parser(sub)
     completion.add_completion_parser(sub)
@@ -100,7 +102,7 @@ COMMANDS = {
     "wait": agents.cmd_wait, "attach": agents.cmd_attach, "kill": agents.cmd_kill, "templates": agents.cmd_templates,
     "status": admin.cmd_status, "schema": admin.cmd_schema, "skill": admin.cmd_skill,
     "server": admin.cmd_server, "machine": admin.cmd_machine, "worktree": admin.cmd_worktree,
-    "rules": admin.cmd_rules, **agent_input.COMMANDS, **layout_cmds.COMMANDS, **orchestration.COMMANDS,
+    "rules": admin.cmd_rules, **agent_input.COMMANDS, **browser_cmds.COMMANDS, **layout_cmds.COMMANDS, **orchestration.COMMANDS,
     "completion": lambda args: completion.cmd_completion(args, build_parser()),
     "hook": hook_claude.cmd_hook, "tui": _cmd_tui, "self-update": self_update_cmd.cmd_self_update,
 }

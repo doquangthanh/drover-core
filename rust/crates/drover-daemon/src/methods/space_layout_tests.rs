@@ -70,6 +70,10 @@ fn split_move_focus_and_ratio_edit_the_tree() {
     assert_eq!(layout_of(&out).group_ids(), [g.clone()], "emptied group collapses");
     let out = split_empty(&mut m, &json!({"space": sid, "group": g, "direction": "down"})).unwrap();
     let empty = out["group"].as_str().unwrap().to_string();
+    assert_eq!(code(close_group(&mut m, &json!({"space": sid, "group": g}))), E_BAD_PARAMS, "has tabs");
+    let out = close_group(&mut m, &json!({"space": sid, "group": empty})).unwrap();
+    assert_eq!(layout_of(&out).group_ids(), [g.clone()]);
+    let empty = split_empty(&mut m, &json!({"space": sid, "group": g, "direction": "down"})).unwrap()["group"].as_str().unwrap().to_string();
     assert_eq!(layout_of(&focus(&mut m, &json!({"space": sid, "group": g, "item": tabs[1]})).unwrap()).focused, g);
     assert_eq!(code(focus(&mut m, &json!({"space": sid, "group": empty, "item": tabs[1]}))), E_BAD_PARAMS);
     let out = set_ratio(&mut m, &json!({"space": sid, "path": "", "ratio": 0.99})).unwrap();

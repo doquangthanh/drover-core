@@ -9,7 +9,7 @@ pub const DEFAULT_SETTINGS_TOML: &str = include_str!("default_settings.toml");
 
 pub fn default_settings() -> Value {
     json!({
-        "theme": "dark",
+        "theme": "auto",
         "file_icons": "material",
         "prefix": "C-a",
         "tui_prefix": "C-b",

@@ -1,6 +1,6 @@
 # Phase 3 - Design Mode picker and send to agent
 
-Priority: high. Status: todo. Repos: herd (serves `picker.js`), drover-web. Needs phases 1-2.
+Priority: high. Status: done in code (manual check not run). Repos: herd (serves `picker.js`), drover-web. Needs phases 1-2.
 
 ## Requirements
 - Toggle on: hover highlights an element (overlay box + tag/class label); click selects it (no page click-through); Esc turns off.

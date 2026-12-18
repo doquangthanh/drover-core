@@ -1,7 +1,7 @@
 """`dr app` / bare `dr` without Textual: open a Drover window, or the web UI in the browser.
 
-The windows live in other repos (drover-desktop: `drover-native`, GPUI; drover-web: `drover`, Tauri, started with `app`). This repo only
-starts the daemon and finds whichever window program sits next to `dr` or on PATH; with none it opens the browser.
+The window lives in other repos (drover-web: the launcher `drover`, started with `app`, opens the Electron window from
+drover-desktop). This repo only starts the daemon and finds `drover` next to `dr` or on PATH; without it, the browser.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from drover.daemon.daemon_client import DaemonUnavailable, ensure_daemon, ui_url
 
-WINDOW_PROGRAMS = ("drover-native", "drover")  # first one found wins
+WINDOW_PROGRAMS = ("drover",)
 
 
 def find_window_program() -> str | None:
@@ -40,9 +40,9 @@ def open_app() -> int:
     if program:
         detach = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS}
                   if sys.platform == "win32" else {"start_new_session": True})
-        subprocess.Popen([program, *(["app"] if Path(program).stem == "drover" else [])], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **detach)
+        subprocess.Popen([program, "app"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **detach)
         return 0
     url = ui_url(info)
-    print(f"no Drover window installed (drover-native or drover); opening {url} in the browser", file=sys.stderr)
+    print(f"no Drover window installed (drover); opening {url} in the browser", file=sys.stderr)
     webbrowser.open(url)
     return 0
